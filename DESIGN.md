@@ -95,13 +95,17 @@ Health grows slowly in the first waves and faster later on: a wave 4 alien has a
 - Speed button cycles between normal, double and triple speed. Pause anytime.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
+## Sound and music
+
+All audio is synthesised in the browser, with no sound files. There are original effects for every defense's shot, hits, alien deaths (a bigger splat for big aliens), building, upgrading, aliens reaching the dome, wave start, the hive queen's arrival, and winning or losing. A looping soundtrack in A minor adds drums while aliens are on the road and gets quieter when the game is paused. Sound effects and music have separate on/off switches on the start screen and in the pause menu, remembered on the device. On iPhone the game uses the ambient audio session, so the silent switch mutes it. Every sound also has a visual cue (banners, flashes, rings, splats), so the game plays fully with sound off.
+
 ## Layout on phones
 
 The board takes the full width of the phone. The defense info panel and the hint line float over the board instead of pushing it smaller, and the dock is just the wave button and the five defenses. The pause button opens a menu with resume, restart, all levels and sound.
 
 ## Look and feel
 
-Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code in a glossy cartoon style, each with its own silhouette and animation: a scuttling bug with feelers, a one-eyed floating jelly, a horned armored beetle, a translucent egg sac with babies wriggling inside, a hooded ghost that trails wisps, and a crowned, winged hive queen. Everything stays original and the game is one small file. The start screen shows the full alien lineup, and between waves the hint line says what the next wave brings.
+Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code in a glossy cartoon style, each with its own silhouette and animation: a scuttling bug with feelers, a one-eyed floating jelly, a horned armored beetle, a translucent egg sac with babies wriggling inside, a hooded ghost that trails wisps, and a crowned, winged hive queen. Everything stays original and the game is one small file. Aliens face their direction of travel and turn down or up on vertical stretches (floating aliens only tilt). The ground has lit crater rims, shaded rocks, glowing crystal clusters in each level's accent colour, wheel ruts along the road, drifting dust and a vignette. Defenses recoil when firing, pulse shots leave trails, rail hits flash, mortar shells trail smoke, and dead aliens leave fading goo splats; the hive queen goes out with shockwaves and a flash. The canvas renders at no more than 2x pixel density to keep phones smooth. The start screen shows the full alien lineup, and between waves the hint line says what the next wave brings.
 
 ## Later ideas
 
