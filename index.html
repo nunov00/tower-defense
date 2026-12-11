@@ -104,6 +104,7 @@ button:disabled{opacity:.45;cursor:default}
 #ov .lv i{font-style:normal;color:var(--gold);font-size:18px;letter-spacing:2px;white-space:nowrap}
 #ov .lv i.lk{font-size:13px;letter-spacing:0;color:var(--dim)}
 #ov .lv:disabled{opacity:.5}
+#ov #resume{margin:0 0 10px}
 #ov details{text-align:left;margin:0 0 10px;color:var(--dim)}#ov summary{cursor:pointer;color:var(--ink);font-weight:600}
 .stars{font-size:40px;color:var(--gold);letter-spacing:6px;margin:0 0 6px}.stars s{text-decoration:none;color:#5a3a46}
 #pausetag{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;font-size:28px;font-weight:700;letter-spacing:.1em;color:#fff;text-shadow:0 2px 12px #000}
@@ -467,7 +468,7 @@ function step(dt) {
   if (was && !spawning()) refreshUI();
   // the next wave only starts counting down once the road is clear, so waves never pile up
   if (!spawning() && S.foes.length === 0 && S.wave > 0 && S.wave < WAVES.length && S.timer == null && !S.over) {
-    S.timer = WAVE_GAP; saveCurrent(); banner('Wave ' + S.wave + ' cleared', (WAVES.length - S.wave) + ' to go'); refreshUI();
+    S.timer = WAVE_GAP; saveCurrent(); saveGame(); banner('Wave ' + S.wave + ' cleared', (WAVES.length - S.wave) + ' to go'); refreshUI();
   }
   if (S.timer != null) { S.timer -= dt; if (S.timer <= 0) launch(); }
 
@@ -1170,7 +1171,32 @@ function pushRun(r) { try { const a = loadRuns(); a.push(r); localStorage.setIte
 function saveCurrent() { if (!S.started) S.started = stamp(); try { localStorage.setItem(CUR_KEY, JSON.stringify(snapshot('quit'))); } catch (e) {} }
 addEventListener('visibilitychange', () => { if (document.hidden && S && S.wave > 0 && !S.over) saveCurrent(); });
 // a run that was still going when the page closed counts as a quit
-try { const c = JSON.parse(localStorage.getItem(CUR_KEY)); if (c) pushRun(c); } catch (e) {}
+// a run left unfinished is only logged as a quit once the player starts something else (they may resume it)
+let pendingQuit = null; try { pendingQuit = JSON.parse(localStorage.getItem(CUR_KEY)); } catch (e) {}
+
+/* ---------- Saved game (survives reloads and game updates) ---------- */
+const SAVE_KEY = 'dustline-save';
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ id: LV.id, wave: S.wave, cash: S.cash, lives: S.lives, kills: S.kills, t: S.t, started: S.started, built: S.built, ups: S.ups, leaks: S.leaks, sold: S.sold,
+      towers: S.towers.map(t => [t.type, t.gx, t.gy, t.lv, t.aim, t.spent]) }));
+  } catch (e) {}
+}
+function loadSave() { try { const g = JSON.parse(localStorage.getItem(SAVE_KEY)); return g && LEVELS.findIndex(L => L.id === g.id) >= 0 ? g : null; } catch (e) { return null; } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function resumeGame() {
+  const g = loadSave(); if (!g) return;
+  loadLevel(LEVELS.findIndex(L => L.id === g.id)); newGame(); resize();
+  Object.assign(S, { wave: g.wave, cash: g.cash, lives: g.lives, kills: g.kills, t: g.t, started: g.started, built: g.built || {}, ups: g.ups || 0, leaks: g.leaks || {}, sold: g.sold || 0, timer: WAVE_GAP });
+  for (const [type, x, y, lv, aim, spent] of g.towers) {
+    const T = TOWERS[type]; if (!T || !canBuild(x, y)) continue;
+    const t = { type, T, lv, x: x + .5, y: y + .5, gx: x, gy: y, cd: 0, ang: -Math.PI / 2, spent, aim, flash: 0, born: -9 };
+    S.towers.push(t); S.grid.set(x + ',' + y, t);
+  }
+  pendingQuit = null; try { localStorage.removeItem(CUR_KEY); } catch (e) {}
+  banner('Welcome back', 'Wave ' + (S.wave + 1) + ' of ' + WAVES.length + ' is next');
+  $('ov').hidden = true; audioOn(); refreshUI(true);
+}
 
 function showRuns(back) {
   const runs = loadRuns(), box = $('ovbox');
@@ -1208,27 +1234,28 @@ function levelList() {
     return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' disabled'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb : 'Beat ' + LEVELS[i - 1].name + ' to unlock'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) : open ? '' : 'Locked'}</i></button>`;
   }).join('') + '</div>';
 }
-function startLevel(i) { if (S && S.wave > 0 && !S.over) pushRun(snapshot('quit')); loadLevel(i); newGame(); resize(); $('ov').hidden = true; audioOn(); }
+function startLevel(i) { if (pendingQuit) { pushRun(pendingQuit); pendingQuit = null; } clearSave(); if (S && S.wave > 0 && !S.over) pushRun(snapshot('quit')); loadLevel(i); newGame(); resize(); $('ov').hidden = true; audioOn(); }
 let ovKind = '';
 function showOverlay(kind) {
   const box = $('ovbox'); ovKind = kind;
   const runsBtn = loadRuns().length ? '<button id="runs" class="alt">Your runs</button>' : '';
   const hasNext = LEVEL + 1 < LEVELS.length;
   if (kind === 'start') {
-    const fresh = !Object.keys(loadProg().stars).length;
+    const fresh = !Object.keys(loadProg().stars).length, sv = loadSave();
+    const resumeBtn = sv ? `<button id="resume">Resume ${LEVELS.find(L => L.id === sv.id).name} · wave ${sv.wave + 1}</button>` : '';
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
       <canvas id="lineup" width="720" height="200"></canvas>
       <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
-      ${levelList()}${runsBtn}`;
+      ${resumeBtn}${levelList()}${runsBtn}`;
   } else if (kind === 'pause') {
     S.paused = true;
     box.innerHTML = `<h2>Paused</h2><p>${LV.name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
       <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><button id="snd" class="alt">Sound: ${muted ? 'off' : 'on'}</button>`;
   } else if (kind === 'lose') {
-    pushRun(snapshot('lose'));
+    pushRun(snapshot('lose')); clearSave();
     box.innerHTML = `<h2>The colony fell</h2><p>${LV.name}: you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
   } else if (kind === 'win') {
-    pushRun(snapshot('win'));
+    pushRun(snapshot('win')); clearSave();
     const n = starsFor(S.lives, LV.lives); saveStars(LV.id, n);
     box.innerHTML = `<h2>${LV.name} saved</h2><div class="stars">${starTxt(n)}</div><p>All ${WAVES.length} waves beaten with ${S.lives} of ${LV.lives} lives left.${n < 3 ? ' Keep at least ' + Math.ceil(LV.lives * .9) + ' lives for 3 stars.' : ''}${hasNext ? '' : ' That was the last level. You saved every colony!'}</p>
       ${hasNext ? `<button id="ovgo">Next: ${LEVELS[LEVEL + 1].name}</button><button id="restart" class="alt">Play again</button>` : '<button id="ovgo">Play again</button>'}<button id="menu" class="alt">All levels</button><button id="runs" class="alt">Your runs</button>`;
@@ -1237,6 +1264,8 @@ function showOverlay(kind) {
   for (const b of box.querySelectorAll('[data-lv]')) b.onclick = () => startLevel(+b.dataset.lv);
   if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'pause' ? 'pause' : 'start'));
   if ($('menu')) $('menu').onclick = () => { if (kind === 'pause' && S.wave > 0) saveCurrent(); showOverlay('start'); };
+  if ($('resume')) $('resume').classList.add('res');
+  if ($('resume')) $('resume').onclick = resumeGame;
   if ($('restart')) $('restart').onclick = () => startLevel(LEVEL);
   if ($('snd')) $('snd').onclick = () => { muted = !muted; try { localStorage.setItem('dustline-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) audioOn(); $('snd').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
   if ($('ovgo')) $('ovgo').onclick = () => {
@@ -1283,6 +1312,7 @@ requestAnimationFrame(frame);
 // hook for automated tests
 // load(i) switches level and starts a fresh game; step(dt) advances the simulation without rendering.
 window.dustline = {
+  saveGame, resumeGame,
   get S() { return S; }, get WAVES() { return WAVES; }, get ROAD() { return ROAD; }, get COLS() { return COLS; }, get ROWS() { return ROWS; },
   get ROUTES() { return ROUTES; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
   load(i) { loadLevel(i); newGame(); resize(); }, canBuild, step, build, launch, upgrade, sell, newGame
