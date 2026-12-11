@@ -159,6 +159,17 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
 .stars{text-shadow:0 0 14px #ffd23a88}.stars s{color:#1f2a48;text-shadow:none}
 #pausetag{text-shadow:0 0 14px var(--cyan),0 2px 12px #000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* speed button: fast-forward icon with the speed, glows above 1x, one-time hint */
+#top #spd{width:auto;min-width:56px;padding:0 9px;display:flex;gap:4px;align-items:center;justify-content:center;color:#27d8ff}
+#top #spd svg{width:15px;height:15px}
+#top #spd b{font-size:15px;color:#f6ebe3}
+#top #spd.fast{background:#27d8ff;border-color:#27d8ff;color:#05070f;box-shadow:0 0 14px #27d8ff99}
+#top #spd.fast b{color:#05070f}
+#spd.nudge{animation:nudge 1s infinite}
+#top{position:relative}
+#spdtip{position:absolute;z-index:20;top:calc(100% + 6px);right:52px;background:#3dffb5;color:#05070f;font-weight:700;font-size:13px;padding:6px 11px;border-radius:14px;white-space:nowrap;pointer-events:none;animation:bob 1.2s ease-in-out infinite}
+#spdtip::before{content:'';position:absolute;top:-6px;right:26px;border:6px solid transparent;border-top:0;border-bottom-color:#3dffb5}
+@keyframes bob{50%{transform:translateY(3px)}}
 </style>
 </head>
 <body>
@@ -168,7 +179,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
     <div class="stat" id="cashbox" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
     <div class="stat" id="wvbox" title="Wave progress"><small>Wave</small><span id="wv">0/12</span><i id="prog"></i></div>
     <div class="sp"></div>
-    <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
+    <button id="spd" title="Game speed" aria-label="Game speed"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3v10l6-5zM8.5 3v10l6-5z"/></svg><b>1x</b></button><div id="spdtip" hidden>Tap to speed up</div>
     <button id="pz" title="Pause and menu (P)" aria-label="Pause and menu"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><button id="zoomr" hidden aria-label="Zoom out">Zoom out</button><div id="pausetag">Paused</div><div id="hint"></div>
@@ -594,6 +605,7 @@ function build(type, x, y) {
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
+let spedUp = false; try { spedUp = localStorage.getItem('dustline-sped') === '1'; } catch (e) {}
 let learned = false; try { learned = localStorage.getItem('dustline-upgraded') === '1'; } catch (e) {}
 const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
@@ -1405,7 +1417,9 @@ function refreshUI(force) {
   }
   else h.textContent = !learned && S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : '';
   $('pausetag').classList.toggle('on', S.paused);
-  $('spd').textContent = S.speed + 'x';
+  $('spd').querySelector('b').textContent = S.speed + 'x'; $('spd').classList.toggle('fast', S.speed > 1);
+  const tip = !spedUp && S.wave > 0 && !S.over && (spawning() || S.foes.length > 0);
+  $('spdtip').hidden = !tip; $('spd').classList.toggle('nudge', tip);
 }
 
 shop.addEventListener('click', e => {
@@ -1467,7 +1481,7 @@ $('up').onclick = () => upgrade(S.sel);
 $('sell').onclick = () => sell(S.sel);
 $('aim').onclick = () => { const t = S.sel; if (!t) return; t.aim = AIMS[(AIMS.indexOf(t.aim) + 1) % AIMS.length]; refreshUI(); };
 $('wave').onclick = () => launch();
-$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; refreshUI(); };
+$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; if (!spedUp) { spedUp = true; try { localStorage.setItem('dustline-sped', '1'); } catch (e) {} } refreshUI(); };
 $('pz').onclick = () => { audioOn(); showOverlay('pause'); };
 addEventListener('keydown', ev => {
   if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ' || ((ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') && ovKind === 'pause')) { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
