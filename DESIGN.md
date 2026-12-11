@@ -100,7 +100,8 @@ Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 a
 - Tap a built defense to see its range, upgrade it, sell it, or change its aim.
 - Upgrading is easy to spot: every defense wears a level badge (1, 2 or 3), level 2 gets a coloured trim and level 3 a gold ring. A pulsing green ring and arrow mark any defense whose next upgrade you can afford. Until a player has upgraded once, a "Tap to upgrade" bubble points at an upgradable defense and the Upgrade button glows; the start screen also says it plainly.
 - Zoom and move: pinch with two fingers to zoom in (up to about 64 px per tile) and drag with one or two fingers to move the map. A drag only starts after the finger moves 10 px, so taps still build and upgrade (taps act when the finger lifts). Double-tap empty ground or press "Zoom out" to go back to the whole board. A mouse wheel zooms on desktop. While zoomed in, glowing arrows on the edge of the view point at aliens that are off screen. Each new map starts zoomed out.
-- Speed button cycles between normal, double and triple speed. Pause anytime.
+- The speed button (fast-forward icon plus 1x, 2x or 3x) cycles between normal, double and triple speed and glows when the game is sped up. Until a player has used it once, it pulses during a wave with a "Tap to speed up" bubble. Pause anytime.
+- Hints and tips sit at the bottom of the board, close with a tap (or their ✕), and hide on their own after 6 seconds. A tip that has been seen once is not shown again. The pause menu has a "Show tips" switch; turning it back on brings the tips back. Build-mode hints (cost, "Need N more credits") still show with tips off.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
 ## Sound and music

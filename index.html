@@ -35,7 +35,7 @@ button:disabled{opacity:.45;cursor:default}
 #top button{width:44px;padding:0;display:grid;place-items:center;font-weight:700}
 #top button svg{width:18px;height:18px}
 #stage{grid-area:stage;position:relative;display:grid;place-items:center;padding:4px 6px}
-#zoomr{position:absolute;right:14px;bottom:12px;z-index:3;height:30px;padding:0 12px;font-size:13px;border-radius:15px;background:#070c1ccc;color:#27d8ff;border:1px solid #27d8ff88}
+#zoomr{position:absolute;right:14px;top:12px;z-index:3;height:30px;padding:0 12px;font-size:13px;border-radius:15px;background:#070c1ccc;color:#27d8ff;border:1px solid #27d8ff88}
 #cv{display:block;touch-action:none;border-radius:14px;box-shadow:0 0 0 1px #5a3344,0 18px 50px #0009}
 #dock{grid-area:dock;padding:2px 8px 8px;display:grid;gap:6px}
 #wave{width:100%;font-weight:700;font-size:16px;background:linear-gradient(#3d7a1a,#2a5a10);border-color:#6fbf2a;color:#f2ffe0}
@@ -58,8 +58,9 @@ button:disabled{opacity:.45;cursor:default}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
 .card.poor i{color:#ff8a8a}
 .card.ok i{color:var(--acid)}
-#hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;pointer-events:none;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
-#hint:empty{display:none}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;cursor:pointer;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
+#hint[hidden],#hint:empty{display:none}
+#hint i{font-style:normal;margin-left:8px;padding:0 2px;color:var(--ink);opacity:.7;font-size:12px}
 #hint b{color:var(--ink)}
 #info{display:none;position:absolute;left:12px;right:12px;bottom:10px;z-index:3;background:#26141ff2;border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px;box-shadow:0 10px 30px #000a}
 #info.top{bottom:auto;top:10px}
@@ -159,6 +160,17 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
 .stars{text-shadow:0 0 14px #ffd23a88}.stars s{color:#1f2a48;text-shadow:none}
 #pausetag{text-shadow:0 0 14px var(--cyan),0 2px 12px #000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* speed button: fast-forward icon with the speed, glows above 1x, one-time hint */
+#top #spd{width:auto;min-width:56px;padding:0 9px;display:flex;gap:4px;align-items:center;justify-content:center;color:#27d8ff}
+#top #spd svg{width:15px;height:15px}
+#top #spd b{font-size:15px;color:#f6ebe3}
+#top #spd.fast{background:#27d8ff;border-color:#27d8ff;color:#05070f;box-shadow:0 0 14px #27d8ff99}
+#top #spd.fast b{color:#05070f}
+#spd.nudge{animation:nudge 1s infinite}
+#top{position:relative}
+#spdtip{position:absolute;z-index:20;top:calc(100% + 6px);right:52px;background:#3dffb5;color:#05070f;font-weight:700;font-size:13px;padding:6px 11px;border-radius:14px;white-space:nowrap;cursor:pointer;animation:bob 1.2s ease-in-out infinite}
+#spdtip::before{content:'';position:absolute;top:-6px;right:26px;border:6px solid transparent;border-top:0;border-bottom-color:#3dffb5}
+@keyframes bob{50%{transform:translateY(3px)}}
 </style>
 </head>
 <body>
@@ -168,7 +180,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
     <div class="stat" id="cashbox" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
     <div class="stat" id="wvbox" title="Wave progress"><small>Wave</small><span id="wv">0/12</span><i id="prog"></i></div>
     <div class="sp"></div>
-    <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
+    <button id="spd" title="Game speed" aria-label="Game speed"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3v10l6-5zM8.5 3v10l6-5z"/></svg><b>1x</b></button><div id="spdtip" hidden>Tap to speed up</div>
     <button id="pz" title="Pause and menu (P)" aria-label="Pause and menu"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><button id="zoomr" hidden aria-label="Zoom out">Zoom out</button><div id="pausetag">Paused</div><div id="hint"></div>
@@ -594,6 +606,12 @@ function build(type, x, y) {
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
+const HINT_MS = 6000;
+let hintKey = '', hintAt = 0, hintClosed = false, hintTip = null, spdTipAt = 0, tipsOn = true, tipsSeen = new Set();
+try { tipsOn = localStorage.getItem('dustline-tips') !== '0'; tipsSeen = new Set(JSON.parse(localStorage.getItem('dustline-tips-seen') || '[]')); } catch (e) {}
+function markTip(k) { tipsSeen.add(k); try { localStorage.setItem('dustline-tips-seen', JSON.stringify([...tipsSeen])); } catch (e) {} }
+function setTips(on) { tipsOn = on; try { localStorage.setItem('dustline-tips', on ? '1' : '0'); } catch (e) {} if (on) { tipsSeen.clear(); try { localStorage.removeItem('dustline-tips-seen'); } catch (e) {} hintKey = ''; spdTipAt = 0; } }
+let spedUp = false; try { spedUp = localStorage.getItem('dustline-sped') === '1'; } catch (e) {}
 let learned = false; try { learned = localStorage.getItem('dustline-upgraded') === '1'; } catch (e) {}
 const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
@@ -912,69 +930,145 @@ function makeBg() {
 function vignette(g) { const v = g.createRadialGradient(COLS / 2, ROWS / 2, Math.min(COLS, ROWS) * .35, COLS / 2, ROWS / 2, Math.max(COLS, ROWS) * .75); v.addColorStop(0, '#00000000'); v.addColorStop(1, '#00000066'); g.fillStyle = v; g.fillRect(0, 0, COLS, ROWS); }
 // Neon night towers: dark holo plates with glowing rims, light-cores and outlined parts.
 // glow(): strokes the current path as a soft wide halo, then a bright thin line
-// gunmetal fill for tower parts: lit from the top left
-let METAL = null;
-function metal(g) { const q = g.createLinearGradient(-.3, -.3, .3, .3); q.addColorStop(0, '#24315a'); q.addColorStop(.45, '#0e1630'); q.addColorStop(1, '#04060e'); return q; }
 function glow(g, c, w) { g.strokeStyle = c + '38'; g.lineWidth = w * 3.2; g.stroke(); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
 function orb(g, x, y, r, c, hot) {
   const q = g.createRadialGradient(x, y, 0, x, y, r * 2.6); q.addColorStop(0, c + 'cc'); q.addColorStop(.4, c + '44'); q.addColorStop(1, c + '00');
   g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 2.6, 0, 6.283); g.fill();
   g.fillStyle = hot ? '#fff' : mixHex(c, '#ffffff', .7); g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
 }
-function drawTower(g, type, lv, ang, tm, flash) {
-  METAL = metal(g);
-  const T = TOWERS[type], c = T.color, rim = lv === 2 ? NEON.gold : c, hot = flash > 0;
-  g.lineJoin = 'round'; g.lineCap = 'round';
-  // plate: level 1 a thin rim, level 2 a bright rim, level 3 a gold rim and an outer halo ring
-  if (lv === 2) { g.beginPath(); g.arc(0, 0, .47, 0, 6.283); glow(g, NEON.gold, .025); }
-  const oct = r => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
-  // contact shadow and a pool of the tower's light on the deck
-  g.fillStyle = '#00000080'; g.beginPath(); g.ellipse(.03, .07, .44, .4, 0, 0, 6.283); g.fill();
-  // bevelled metal plate: outer rim, sloped bevel, inner deck
-  oct(.4); g.fillStyle = METAL || NEON.deck; g.fill(); glow(g, rim, lv ? .04 : .028);
-  oct(.33); const bv = g.createLinearGradient(-.3, -.3, .3, .3); bv.addColorStop(0, '#2a3866'); bv.addColorStop(.5, '#0c1328'); bv.addColorStop(1, '#03050c'); g.fillStyle = bv; g.fill();
-  oct(.29); g.fillStyle = '#060a17'; g.fill(); g.strokeStyle = c + '40'; g.lineWidth = .012; g.stroke();
-  // panel seams and corner bolts
-  g.strokeStyle = '#ffffff10'; g.lineWidth = .01; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.moveTo(Math.cos(a) * .29, Math.sin(a) * .29); g.lineTo(Math.cos(a) * .4, Math.sin(a) * .4); } g.stroke();
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.fillStyle = c + '99'; g.beginPath(); g.arc(Math.cos(a) * .355, Math.sin(a) * .355, .016, 0, 6.283); g.fill(); }
-  // slowly turning light ring (faster at higher levels)
-  const sp = tm * (.6 + lv * .4); g.lineWidth = .018;
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, .25, sp + i * 2.094, sp + i * 2.094 + 1.2); g.strokeStyle = c + '66'; g.stroke(); }
-  // level pips
-  for (let i = 0; i <= lv; i++) { g.fillStyle = lv === 2 ? NEON.gold : c; g.fillRect(-.19 + i * .14, .29, .1, .04); }
-  g.save();
-  if (type === 'frost') {
-    const p = .5 + .5 * Math.sin(tm * 3), h = .36 + lv * .03;
-    g.beginPath(); g.moveTo(0, -h); g.lineTo(.15, -.05); g.lineTo(0, .12); g.lineTo(-.15, -.05); g.closePath();
-    g.fillStyle = c + (p > .5 ? '55' : '33'); g.fill(); glow(g, c, .03);
-    g.beginPath(); g.moveTo(0, -h); g.lineTo(0, .12); g.strokeStyle = '#ffffffaa'; g.lineWidth = .015; g.stroke();
-    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * .2, -.14); g.lineTo(d * .28, 0); g.lineTo(d * .17, .06); g.closePath(); g.fillStyle = c + '33'; g.fill(); glow(g, c, .02); }
-    orb(g, 0, -.05, .045 + p * .015, c, hot);
-  } else if (type === 'arc') {
-    for (let i = 0; i < 3 + lv; i++) { g.beginPath(); g.ellipse(0, .05 - i * .09, .2 - i * .025, .07, 0, 0, 6.283); g.strokeStyle = i % 2 ? c + '88' : c + 'cc'; g.lineWidth = .03; g.stroke(); }
-    orb(g, 0, -.26 - lv * .04, hot ? .12 : .09, c, hot);
-  } else {
-    g.rotate(ang); if (hot) g.translate(-flash * .6, 0);
-    if (type === 'pulse') {
-      const L = .32 + lv * .03;
-      for (const y of [-.12, .04]) { g.beginPath(); g.rect(.05, y, L, .08); g.fillStyle = METAL; g.fill(); glow(g, c, .02); }
-      g.beginPath(); g.arc(0, 0, .21, 0, 6.283); g.fillStyle = METAL; g.fill(); glow(g, c, .03);
-      orb(g, 0, 0, .07, c, hot);
-      if (hot) { orb(g, .42, -.08, .05, c, true); orb(g, .42, .08, .05, c, true); }
-    } else if (type === 'mortar') {
-      g.beginPath(); g.arc(0, 0, .25, 0, 6.283); g.fillStyle = METAL; g.fill(); glow(g, c, .03);
-      g.beginPath(); g.rect(-.02, -.13 - lv * .015, .3, .26 + lv * .03); g.fillStyle = METAL; g.fill(); glow(g, c, .025);
-      g.beginPath(); g.arc(.28, 0, .1 + lv * .015, 0, 6.283); g.fillStyle = '#000'; g.fill(); glow(g, c, .02);
-      orb(g, -.09, 0, .06, c, hot);
-      if (hot) orb(g, .34, 0, .1, '#ffb070', true);
-    } else if (type === 'rail') {
-      const L = .45 + lv * .05;
-      g.beginPath(); g.moveTo(-.2, -.17); g.lineTo(.12, -.12); g.lineTo(.12, .12); g.lineTo(-.2, .17); g.closePath(); g.fillStyle = METAL; g.fill(); glow(g, c, .025);
-      for (const y of [-.1, .05]) { g.beginPath(); g.rect(.05, y, L, .05); g.fillStyle = METAL; g.fill(); glow(g, c, .018); }
-      g.beginPath(); g.moveTo(.1, 0); g.lineTo(.08 + L - .04, 0); glow(g, hot ? '#ffffff' : c, .03);
-      g.beginPath(); g.moveTo(.1, 0); g.lineTo(.08 + L - .04, 0); g.strokeStyle = '#ffffffcc'; g.lineWidth = .012; g.stroke();
-      orb(g, -.09, 0, .05, c, hot);
+// One fixed plate and one independently rotating hologram per type and level.
+// 100 drawing units per tile. Leave space on all sides for the glow and lance.
+// At most 30 canvases (4.22 MiB of RGBA), independent of zoom and wave size.
+const towerArt = new Map();
+function makeTowerArt(type, lv) {
+  const c = TOWERS[type].color, rim = lv === 2 ? NEON.gold : c;
+  const ice = mixHex(c, '#ffffff', .72), dark = '#060c20';
+  function layer() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 192;
+    const g = canvas.getContext('2d');
+    g.setTransform(1.28, 0, 0, 1.28, 96, 96);
+    g.lineJoin = g.lineCap = 'round';
+    return g;
+  }
+  let g = layer();
+  const plate = g.canvas;
+  function ramp(y, h, ...colours) {
+    const q = g.createLinearGradient(0, y, 0, y + h);
+    colours.forEach((v, i) => q.addColorStop(i / (colours.length - 1), v));
+    return q;
+  }
+  function finish(fill, edge, width) {
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (edge) { g.strokeStyle = edge; g.lineWidth = width; g.stroke(); }
+  }
+  function facet(points, ...style) {
+    g.beginPath();
+    for (let i = 0; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+    g.closePath(); finish(...style);
+  }
+  function disc(x, y, r, ...style) {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); finish(...style);
+  }
+  function strip(x, y, w, h, fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
+  const metal = ramp(-20, 40, ice, mixHex(c, dark, .48), dark, '#233253', dark);
+  // Projector well, bevel, inset light tracks and charge indicators.
+  const oct = [-16,-38, 16,-38, 38,-16, 38,16, 16,38, -16,38, -38,16, -38,-16];
+  g.shadowColor = rim; g.shadowBlur = 13;
+  facet(oct, dark, rim, 2);
+  g.shadowBlur = 0;
+  facet(oct, ramp(-38, 76, mixHex(rim, dark, .25), '#223253', dark, '#27304a'), rim, 1.6);
+  g.save(); g.scale(.89, .89); facet(oct, dark, '#020715', 2); g.restore();
+  disc(0, 0, 31, shade(g, 0, 0, 32, mixHex(c, dark, .53), dark), c + '66', 1);
+  for (let i = 0; i < 4; i++) {
+    g.save(); g.rotate(i * Math.PI / 2);
+    g.beginPath(); g.arc(0, 0, 36, -.28, .28); glow(g, rim, lv ? 3 : 1.6);
+    if (lv === 2) {
+      g.beginPath(); g.arc(0, 0, 46, .12, 1.45); glow(g, rim, 1.8);
     }
+    g.rotate(Math.PI / 4);
+    for (let j = -1; j <= 1; j++) strip(34, j * 4 - 1, 5, 2, j === 0 ? ice : c + '88');
+    g.restore();
+  }
+  for (let i = 0; i <= lv; i++) strip((i - lv / 2) * 8 - 2.5, 28, 5, 3, rim);
+
+  g = layer();
+  if (type === 'frost') {
+    // Three translucent cut crystals, lit from the centre.
+    for (const d of [-1, 1, 0]) {
+      g.save(); g.translate(d * 18, d ? 5 : 0); g.rotate(d * .4);
+      if (d) g.scale(.5, .56);
+      const top = -36 - lv * 3;
+      facet([0,top, 15,-4, 0,17, -15,-4], ramp(top, 54, '#ffffff', '#61bcff', '#3342bb'), ice, 1.8);
+      facet([0,top, 15,-4, 0,17, 5,-6], '#213888bb');
+      facet([0,top, -5,-6, -15,-4], '#f1ffffcc');
+      facet([-15,-4, -5,-6, 0,17], '#3452be');
+      facet([0,top, 5,-6, 0,17, -5,-6], '#ddffffaa');
+      g.restore();
+    }
+    orb(g, 0, -5, 5, c, false);
+  } else if (type === 'arc') {
+    const top = -23 - lv * 4;
+    strip(-5, top, 10, 38, metal);
+    strip(-1.5, top, 3, 36, ice);
+    for (let i = 0; i < 3 + lv; i++) {
+      const y = 12 - i * 7;
+      g.beginPath(); g.ellipse(0, y, 22 - i * 2.6, 6, 0, 0, Math.PI * 2);
+      finish('#44260088', dark, 5);
+      finish(null, ramp(y - 6, 12, '#d57424', c, '#fffbd2'), 2.8);
+    }
+    disc(0, top, 10, shade(g, 0, top, 10, '#ffffff', '#ff921b'), ice, 1.5);
+    orb(g, 0, top, 6, c, false);
+  } else if (type === 'pulse') {
+    const L = 37 + lv * 3;
+    for (const y of [-9, 9]) {
+      strip(8, y - 5, L - 8, 10, ramp(y - 5, 10, ice, '#133954', dark));
+      strip(14, y - 1, L - 14, 2, c);
+      strip(L - 5, y - 5, 4, 10, ice);
+    }
+    disc(0, 0, 22, metal, c, 2);
+    disc(0, 0, 16, dark, '#050814', 2);
+    disc(0, 0, 12, '#14558a', c, 2);
+    orb(g, 0, 0, 7, c, true);
+  } else if (type === 'mortar') {
+    disc(-2, 0, 25, metal, c, 2);
+    const r = 13 + lv * 1.5;
+    facet([-7,-r, 27,-r, 27,r, -7,r], ramp(-r, 2*r, ice, '#a04016', dark, '#893921'), c, 2);
+    for (let i = 0; i < 3; i++) strip(i * 5, -r, 2, r * 2, dark);
+    disc(28, 0, r, metal, ice, 1.5);
+    disc(28, 0, r - 4, dark, c, 2);
+    orb(g, -14, 0, 5, c, true);
+  } else if (type === 'rail') {
+    const L = 50 + lv * 5;
+    facet([-24,-19, 13,-12, 13,12, -24,19, -18,0], metal, c, 2);
+    for (const d of [-1, 1]) {
+      facet([4,d*5, L,d*5, L-6,d*10, 4,d*13], '#70205d', c, 1.6);
+      for (let i = 0; i < 3; i++) strip(9 + 6*i, d*9 - 3, 3, 6, ice);
+    }
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); glow(g, c, 3);
+    strip(0, -1, L, 2, ice);
+    disc(-8, 0, 11, dark, c, 2);
+    orb(g, -8, 0, 6, c, true);
+  }
+  return { plate, head: g.canvas };
+}
+function drawTower(g, type, lv, ang, tm, flash) {
+  const key = type + lv, c = TOWERS[type].color;
+  if (!towerArt.has(key)) towerArt.set(key, makeTowerArt(type, lv));
+  const { plate, head } = towerArt.get(key);
+  g.drawImage(plate, -.75, -.75, 1.5, 1.5);
+  g.save();
+  if (type !== 'frost' && type !== 'arc') {
+    g.rotate(ang);
+    if (flash > 0) g.translate(-flash * .6, 0);
+  }
+  g.drawImage(head, -.75, -.75, 1.5, 1.5);
+  if (type === 'frost') orb(g, 0, -.05, .05 + .01 * Math.sin(tm * 3), c, flash > 0);
+  else if (flash > 0) {
+    if (type === 'arc') orb(g, 0, -.23 - lv * .04, .12, c, true);
+    if (type === 'pulse') for (const y of [-.09, .09]) orb(g, .37 + lv * .03, y, .05, c, true);
+    if (type === 'mortar') orb(g, .32, 0, .1, '#ffb070', true);
+    if (type === 'rail') orb(g, .5 + lv * .05, 0, .06, c, true);
   }
   g.restore();
 }
@@ -1436,7 +1530,7 @@ function render() {
   }
   ctx.textBaseline = 'alphabetic';
   // first-time pointer: shows until the player has upgraded once
-  const coach = !learned && !S.sel && !S.build && !S.over && S.towers.find(canUp);
+  const coach = tipsOn && !learned && !S.sel && !S.build && !S.over && S.towers.find(canUp);
   if (coach) {
     const msg = 'Tap to upgrade', fs = Math.max(13, Math.round(TS * .34));
     ctx.font = `700 ${fs}px 'Chakra Petch',system-ui,sans-serif`;
@@ -1513,18 +1607,27 @@ function refreshUI(force) {
       const aim = $('aim'); aim.textContent = AIM_LABEL[t.aim]; aim.disabled = T.kind === 'aura'; if (T.kind === 'aura') aim.textContent = 'Area';
     }
   }
-  const h = $('hint');
-  if (t) h.textContent = '';
-  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
-  else if (S.wave === 0 && !S.towers.length) h.textContent = 'Pick a defense, then tap a tile beside the road.';
+  // hint line: what to do next, the next wave and a tip. It sits at the bottom of the board,
+  // hides itself after a few seconds, closes with a tap, and the same tip is never shown twice.
+  let hk = '', hh = '';
+  if (t) {}
+  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; hk = 'build:' + S.build + ':' + (need > 0); hh = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
+  else if (S.wave === 0 && !S.towers.length) { hk = 'first'; hh = 'Pick a defense, then tap a tile beside the road.'; }
   else if (!spawning() && S.wave < WAVES.length && !S.over) {
     const nx = WAVES[S.wave], types = nx.map(g => g[0]);
-    const tip = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? TIPS.upgrade : TIPS[TIP_ORDER.find(t => types.includes(t))];
-    h.innerHTML = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : '');
+    const tk = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? 'upgrade' : TIP_ORDER.find(t => types.includes(t)), tip = tk && !tipsSeen.has(tk) ? TIPS[tk] : '';
+    hk = 'wave:' + S.wave; hh = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : ''); hintTip = tip ? tk : null;
   }
-  else h.textContent = !learned && S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : '';
+  else if (!learned && S.towers.some(canUp)) { hk = 'arrows'; hh = 'Defenses with a green arrow can be upgraded. Tap one.'; }
+  if (!tipsOn && !hk.startsWith('build:')) hk = '';
+  if (hk !== hintKey) { hintKey = hk; hintAt = performance.now(); hintClosed = false; if (!hk.startsWith('wave:')) hintTip = null; }
+  const h = $('hint'), showH = hk && !hintClosed && performance.now() - hintAt < HINT_MS;
+  if (showH) { if (h.dataset.k !== hk + hh.length) { h.dataset.k = hk + hh.length; h.innerHTML = '<span>' + hh + '</span><i aria-label="Close tip">✕</i>'; } h.hidden = false; }
+  else { if (!h.hidden && hintTip) markTip(hintTip); h.hidden = true; h.dataset.k = ''; }
   $('pausetag').classList.toggle('on', S.paused);
-  $('spd').textContent = S.speed + 'x';
+  $('spd').querySelector('b').textContent = S.speed + 'x'; $('spd').classList.toggle('fast', S.speed > 1);
+  const tip = tipsOn && !spedUp && S.wave > 0 && !S.over && (spawning() || S.foes.length > 0) && (spdTipAt = spdTipAt || performance.now()) && performance.now() - spdTipAt < HINT_MS;
+  $('spdtip').hidden = !tip; $('spd').classList.toggle('nudge', tip);
 }
 
 shop.addEventListener('click', e => {
@@ -1582,11 +1685,13 @@ function tapAt(ev) {
 }
 $('x').onclick = () => { S.sel = null; refreshUI(); };
 $('zoomr').onclick = () => resetZoom();
+$('hint').onclick = () => { hintClosed = true; if (hintTip) markTip(hintTip); refreshUI(); };
+$('spdtip').onclick = () => { spdTipAt = 1; refreshUI(); };
 $('up').onclick = () => upgrade(S.sel);
 $('sell').onclick = () => sell(S.sel);
 $('aim').onclick = () => { const t = S.sel; if (!t) return; t.aim = AIMS[(AIMS.indexOf(t.aim) + 1) % AIMS.length]; refreshUI(); };
 $('wave').onclick = () => launch();
-$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; refreshUI(); };
+$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; if (!spedUp) { spedUp = true; try { localStorage.setItem('dustline-sped', '1'); } catch (e) {} } refreshUI(); };
 $('pz').onclick = () => { audioOn(); showOverlay('pause'); };
 addEventListener('keydown', ev => {
   if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ' || ((ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') && ovKind === 'pause')) { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
@@ -1688,11 +1793,11 @@ function showOverlay(kind) {
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
       <canvas id="lineup" width="720" height="200"></canvas>
       <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Pinch to zoom, drag to move the map, double-tap empty ground to zoom back out.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
-      ${resumeBtn}${levelList()}${runsBtn}<div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div>`;
+      ${resumeBtn}${levelList()}${runsBtn}<div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'pause') {
     S.paused = true;
     box.innerHTML = `<h2>Paused</h2><p>${LV.name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
-      <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div>`;
+      <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'lose') {
     pushRun(snapshot('lose')); clearSave();
     box.innerHTML = `<h2>The colony fell</h2><p>${LV.name}: you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
@@ -1710,6 +1815,7 @@ function showOverlay(kind) {
   if ($('resume')) $('resume').onclick = resumeGame;
   if ($('restart')) $('restart').onclick = () => startLevel(LEVEL);
   if ($('snd')) $('snd').onclick = () => { setSfx(muted); $('snd').textContent = 'Sound effects: ' + (muted ? 'off' : 'on'); };
+  if ($('tipsb')) $('tipsb').onclick = () => { setTips(!tipsOn); $('tipsb').textContent = 'Show tips: ' + (tipsOn ? 'on' : 'off'); };
   if ($('mus')) $('mus').onclick = () => { setMusic(!musicOn); $('mus').textContent = 'Music: ' + (musicOn ? 'on' : 'off'); };
   if ($('ovgo')) $('ovgo').onclick = () => {
     audioOn();
