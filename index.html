@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dustline">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a0d17">
 <title>Dustline</title>
@@ -14,7 +19,7 @@
 <style>
 :root{color-scheme:dark;--bg:#1a0d17;--panel:#26141f;--panel2:#331b29;--line:#4a2a3a;--ink:#f6ebe3;--dim:#b99aa6;--acid:#b6ff3b;--gold:#ffd166;--red:#ff4d6d;--cyan:#5fe1ff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#3a1626 0%,var(--bg) 60%);color:var(--ink);font:15px/1.4 'Chakra Petch',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
 button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -1318,6 +1323,10 @@ window.dustline = {
   load(i) { loadLevel(i); newGame(); resize(); }, canBuild, step, build, launch, upgrade, sell, newGame
 };
 }
+</script>
+<script>
+// Home-screen app: register the offline/updates worker only when hosted on its own page (not inside the Claude artifact frame).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
