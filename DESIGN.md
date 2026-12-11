@@ -13,7 +13,23 @@ Plays in the browser, built first for an iPhone held upright, and works just as 
 5. Spend bounties on more defenses or upgrades. Call the next wave early for bonus credits.
 6. Clear all 12 waves to win.
 
-## The map: Rust Flats
+## Levels
+
+Five levels, unlocked one after another. Each has its own map, colours and waves, and every level opens gently: its extra toughness phases in over the first six waves. Finishing a level earns 1 to 3 stars (3 stars for keeping at least 90% of lives, 2 for at least half). Progress is saved in the browser.
+
+| # | Level | Map | Waves | Start credits | Extra toughness |
+|---|---|---|---|---|---|
+| 1 | Rust Flats | One long zig-zag road | 12 | 300 | none |
+| 2 | Crater Spiral | Road spirals into a crater; inner towers cover several rings | 12 | 300 | 2.0x |
+| 3 | Twin Canyons | Two rifts whose roads meet halfway | 13 | 340 | 1.6x |
+| 4 | Ember Narrows | Short road, aliens arrive fast | 14 | 380 | 2.0x |
+| 5 | Hive Gate | Aliens enter from both sides at once | 15 | 400 | 1.5x |
+
+The toughness numbers are not comparable across levels on their own, because map shape matters a lot: the spiral lets towers hit the road many times, so it needs tougher aliens to stay a step up from level 1.
+
+Level data lives in one `LEVELS` list in `index.html`, between `/* LEVELS:BEGIN */` and `/* LEVELS:END */`, so new levels can be appended without touching other code.
+
+## The first map: Rust Flats
 
 A 9 by 14 tile board in portrait. The road enters at the top left, zig-zags across the board four times, and ends at the dome at the bottom. The long switchbacks leave two-tile strips between lanes, so a well placed defense can cover two lanes at once. Every tile that is not road can hold one defense.
 
@@ -79,6 +95,10 @@ Health grows slowly in the first waves and faster later on: a wave 4 alien has a
 - Speed button cycles between normal, double and triple speed. Pause anytime.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
+## Layout on phones
+
+The board takes the full width of the phone. The defense info panel and the hint line float over the board instead of pushing it smaller, and the dock is just the wave button and the five defenses. The pause button opens a menu with resume, restart, all levels and sound.
+
 ## Look and feel
 
 Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code in a glossy cartoon style, each with its own silhouette and animation: a scuttling bug with feelers, a one-eyed floating jelly, a horned armored beetle, a translucent egg sac with babies wriggling inside, a hooded ghost that trails wisps, and a crowned, winged hive queen. Everything stays original and the game is one small file. The start screen shows the full alien lineup, and between waves the hint line says what the next wave brings.
@@ -93,8 +113,12 @@ Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty roa
 
 ## Run history
 
-Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b4`) so data from different tunings can be told apart.
+Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b5`) so data from different tunings can be told apart.
 
 ## Counter tips
 
 Between waves the hint line names what is coming and gives one tip for the toughest alien in it: rail lances for armored brutes and the queen, frost and mortars for wraiths (they still hit phased wraiths), arc coils and mortars for skitter swarms and splitters. If a player has six or more defenses and has never upgraded, the tip points out that an upgrade roughly doubles a defense's power for less than a new one.
+
+## Balance testing
+
+`tools/sim.js` plays every level with three test players and prints the results (`node tools/sim.js [level] [runs]`, needs Playwright). The players live in `tools/bots.js`: a planner that mixes all five defenses and upgrades, a spammer that only builds level 1 pulse turrets and rail lances, and a slow, sloppy casual player. Targets: everyone wins level 1; difficulty then rises so the spammer stops winning from level 3, and the casual player usually loses the last level while the planner still wins it.

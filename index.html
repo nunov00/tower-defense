@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a0d17">
 <title>Dustline</title>
-<meta name="claude:search" content="Dustline is an original tower defense game in the browser. Aliens march down a fixed dusty road on a rust-red moon and the player builds turrets, frost spires, lightning coils, mortars and rail guns beside it to stop them reaching the colony dome. Survive 12 waves with limited credits and lives. Plays with touch on a phone or with a mouse on desktop.">
+<meta name="claude:search" content="Dustline is an original tower defense game in the browser. Aliens march down fixed roads on a rust-red moon and the player builds turrets, frost spires, lightning coils, mortars and rail guns beside them to stop them reaching the colony dome. Five levels with different maps, some with two alien entrances, each with 12 to 15 waves and up to three stars. Plays with touch on a phone or with a mouse on desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 #app{height:100vh;height:100dvh;display:grid;grid-template:"top" auto "stage" minmax(0,1fr) "dock" auto/minmax(0,1fr);max-width:620px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{grid-area:top;display:flex;gap:6px;align-items:center;padding:8px 8px 4px}
+#top{grid-area:top;display:flex;gap:6px;align-items:center;padding:6px 8px 2px}
 .stat{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:40px;font-weight:700;font-size:17px;white-space:nowrap}
 .stat svg{width:16px;height:16px;flex:none}
 .stat{position:relative;overflow:hidden}
@@ -29,13 +29,13 @@ button:disabled{opacity:.45;cursor:default}
 #top .sp{flex:1}
 #top button{width:44px;padding:0;display:grid;place-items:center;font-weight:700}
 #top button svg{width:18px;height:18px}
-#stage{grid-area:stage;position:relative;display:grid;place-items:center;padding:4px 8px}
+#stage{grid-area:stage;position:relative;display:grid;place-items:center;padding:4px 6px}
 #cv{display:block;touch-action:none;border-radius:14px;box-shadow:0 0 0 1px #5a3344,0 18px 50px #0009}
-#dock{grid-area:dock;padding:4px 8px 8px;display:grid;gap:6px}
+#dock{grid-area:dock;padding:2px 8px 8px;display:grid;gap:6px}
 #wave{width:100%;font-weight:700;font-size:16px;background:linear-gradient(#3d7a1a,#2a5a10);border-color:#6fbf2a;color:#f2ffe0}
 #wave.wait{background:var(--panel2);border-color:var(--line);color:var(--dim)}
 #shop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.card{position:relative;overflow:hidden;display:grid;justify-items:center;gap:0;padding:6px 2px 8px;height:auto;border-radius:12px;background:var(--panel);transition:border-color .2s,box-shadow .2s,background .2s}
+.card{position:relative;overflow:hidden;display:grid;justify-items:center;gap:0;padding:4px 2px 7px;height:auto;border-radius:12px;background:var(--panel);transition:border-color .2s,box-shadow .2s,background .2s}
 .card.ok{border-color:#6fbf2a;background:#24301a;box-shadow:0 0 14px #b6ff3b2e inset}
 .card.poor canvas{filter:grayscale(1);opacity:.4}
 .card.poor b{opacity:.6}
@@ -45,16 +45,17 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.1);box-shadow:0 0 20px #b6ff3b}100%{transform:scale(1)}}
 .stat.gain{animation:gain .5s}
 @keyframes gain{40%{border-color:var(--gold);box-shadow:0 0 12px #ffd16688}}
-.card canvas{width:38px;height:38px}
+.card canvas{width:32px;height:32px}
 .card b{font-size:12px;font-weight:600;color:var(--dim);line-height:1.1}
 .card i{font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
 .card.poor i{color:#ff8a8a}
 .card.ok i{color:var(--acid)}
-#hint{min-height:20px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center;padding:0 4px}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;pointer-events:none;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
+#hint:empty{display:none}
 #hint b{color:var(--ink)}
-#info{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px}
-#panel{display:grid;gap:6px;min-height:154px;align-content:start}
+#info{display:none;position:absolute;left:12px;right:12px;bottom:10px;z-index:3;background:#26141ff2;border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px;box-shadow:0 10px 30px #000a}
+#info.top{bottom:auto;top:10px}
 @media (max-width:600px){#idesc{display:none}#info header canvas{width:32px;height:32px}}
 #info.on{display:grid}
 #info header{display:flex;align-items:center;gap:8px}
@@ -72,6 +73,7 @@ button:disabled{opacity:.45;cursor:default}
 #up.nudge{animation:nudge 1s infinite}
 @keyframes nudge{50%{box-shadow:0 0 0 4px #b6ff3b66}}
 #sell{background:#3e1a22;border-color:#7a3040}
+#acts button{white-space:nowrap;padding:0 6px}
 #x{width:44px;padding:0;flex:none}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:#120810d9;z-index:5;padding:20px}
 #ov[hidden]{display:none}
@@ -86,13 +88,24 @@ button:disabled{opacity:.45;cursor:default}
 #ov button.alt{background:var(--panel2);border-color:var(--line);font-size:16px;min-height:44px;margin-top:8px}
 #ov .row{display:flex;gap:8px}#ov .row button{margin-top:0;font-size:16px;min-height:44px}
 #ov .row #bk{background:var(--panel2);border-color:var(--line)}
-#ov .box{max-height:calc(100dvh - 40px);overflow:auto}
+#ov .box{max-height:calc(100dvh - 40px);overflow:auto;-webkit-overflow-scrolling:touch}
+#ov{padding:14px}
 #ov .note{font-size:13px}
 .runs{max-height:46vh;overflow:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:10px}
 .runs table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
 .runs th{position:sticky;top:0;background:var(--panel2);color:var(--dim);font-weight:600;padding:6px}
 .runs td{padding:6px;border-top:1px solid var(--line)}
 #ov small{display:block;margin-top:10px;color:var(--dim)}
+.lvls{display:grid;gap:8px;margin:4px 0 4px;text-align:left}
+#ov .lv{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--panel2);border-color:var(--line);font-size:15px;font-weight:500;min-height:60px;padding:8px 12px;text-align:left}
+#ov .lv.next{border-color:#6fbf2a;box-shadow:0 0 0 1px #6fbf2a inset}
+#ov .lv b{font-size:22px;color:var(--acid);width:1.4em;text-align:center}
+#ov .lv span{display:grid}#ov .lv span em{font-style:normal;font-size:13px;color:var(--dim);line-height:1.3}
+#ov .lv i{font-style:normal;color:var(--gold);font-size:18px;letter-spacing:2px;white-space:nowrap}
+#ov .lv i.lk{font-size:13px;letter-spacing:0;color:var(--dim)}
+#ov .lv:disabled{opacity:.5}
+#ov details{text-align:left;margin:0 0 10px;color:var(--dim)}#ov summary{cursor:pointer;color:var(--ink);font-weight:600}
+.stars{font-size:40px;color:var(--gold);letter-spacing:6px;margin:0 0 6px}.stars s{text-decoration:none;color:#5a3a46}
 #pausetag{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;font-size:28px;font-weight:700;letter-spacing:.1em;color:#fff;text-shadow:0 2px 12px #000}
 #pausetag.on{display:grid}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
@@ -101,7 +114,7 @@ button:disabled{opacity:.45;cursor:default}
   #shop{grid-template-columns:repeat(3,minmax(0,1fr))}
   .card canvas{width:52px;height:52px}
   .card b{font-size:13px}
-  #hint{min-height:40px;font-size:14px}
+  #hint{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -114,21 +127,18 @@ button:disabled{opacity:.45;cursor:default}
     <div class="stat" id="wvbox" title="Wave progress"><small>Wave</small><span id="wv">0/12</span><i id="prog"></i></div>
     <div class="sp"></div>
     <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
-    <button id="pz" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
-    <button id="snd" title="Sound" aria-label="Sound"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2z"/><path id="sndw" d="M11 5.5c1.2 1.4 1.2 3.6 0 5M12.8 3.8c2.1 2.3 2.1 6.1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    <button id="pz" title="Pause and menu (P)" aria-label="Pause and menu"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="pausetag">Paused</div></div>
-  <div id="dock">
-    <button id="wave">Launch wave 1</button>
-    <div id="panel">
-    <div id="shop"></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="pausetag">Paused</div><div id="hint"></div>
     <div id="info">
       <header><canvas id="iic" width="76" height="76"></canvas><div><h3 id="iname"></h3><p id="idesc"></p></div><button id="x" aria-label="Close">&#x2715;</button></header>
       <div id="stats"></div>
       <div id="acts"><button id="up"></button><button id="sell"></button><button id="aim"></button></div>
     </div>
-    <div id="hint"></div>
-    </div>
+  </div>
+  <div id="dock">
+    <button id="wave">Launch wave 1</button>
+    <div id="shop"></div>
   </div>
 </div>
 <div id="ov">
@@ -136,32 +146,155 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <script>
 {
-/* ---------- Board ---------- */
-const COLS = 9, ROWS = 14;
-const PATH = [[1.5,-0.8],[1.5,2.5],[7.5,2.5],[7.5,5.5],[1.5,5.5],[1.5,8.5],[7.5,8.5],[7.5,11.5],[4.5,11.5],[4.5,13.3]];
-const SEGS = []; let TOTAL = 0;
-for (let i = 0; i < PATH.length - 1; i++) {
-  const [ax, ay] = PATH[i], [bx, by] = PATH[i + 1];
-  const len = Math.hypot(bx - ax, by - ay);
-  SEGS.push({ ax, ay, bx, by, len, s: TOTAL, ang: Math.atan2(by - ay, bx - ax) });
-  TOTAL += len;
-}
-function posAt(d) {
-  d = Math.max(0, Math.min(TOTAL, d));
-  for (const s of SEGS) {
-    if (d <= s.s + s.len) { const f = (d - s.s) / s.len; return [s.ax + (s.bx - s.ax) * f, s.ay + (s.by - s.ay) * f, s.ang]; }
+/* ---------- Levels ----------
+   Each level: id, name, blurb, cols, rows, paths (one or more polylines of tile-centre points,
+   each ending at the colony dome), cash, lives, hp (health multiplier), theme, waves.
+   A wave group is [alien, count, gap seconds, start delay seconds, path index (optional)].
+   Without a path index, groups on multi-path levels alternate aliens between the paths.
+   Tools append new levels between the markers below. */
+/* LEVELS:BEGIN */
+const LEVELS = [
+  {
+    id: 'rust-flats', name: 'Rust Flats', blurb: 'One long winding road. Learn the ropes.',
+    cols: 9, rows: 14, cash: 300, lives: 20, hp: 1,
+    theme: { ground: ['#2c1020', '#3d1a1c'], road: ['#8f5b45', '#a8705a', '#7d4a39'] },
+    paths: [[[1.5, -0.8], [1.5, 2.5], [7.5, 2.5], [7.5, 5.5], [1.5, 5.5], [1.5, 8.5], [7.5, 8.5], [7.5, 11.5], [4.5, 11.5], [4.5, 13.3]]],
+    waves: [
+      [['drone', 6, 1.6, 0]],
+      [['skitter', 8, .9, 0], ['drone', 4, 1.3, 8]],
+      [['drone', 9, 1.1, 0], ['brute', 2, 3, 6]],
+      [['skitter', 14, .55, 0], ['drone', 6, 1, 5]],
+      [['splitter', 5, 1.9, 0], ['drone', 8, 1, 4]],
+      [['wraith', 7, 1.1, 0], ['brute', 3, 2.5, 4]],
+      [['skitter', 28, .28, 0], ['splitter', 6, 1.3, 2]],
+      [['brute', 8, 1.6, 0], ['wraith', 10, .8, 2]],
+      [['splitter', 10, 1.1, 0], ['drone', 15, .55, 1], ['brute', 4, 2, 6]],
+      [['queen', 1, 1, 0], ['skitter', 20, .5, 3]],
+      [['brute', 9, 1.4, 0], ['wraith', 10, .9, 3], ['skitter', 24, .35, 8]],
+      [['queen', 1, 1, 0], ['brute', 5, 2.4, 5], ['splitter', 5, 2, 10], ['wraith', 8, 1, 16], ['queen', 1, 1, 28]]
+    ]
+  },
+  {
+    id: 'crater-spiral', name: 'Crater Spiral', blurb: 'The road coils into a crater. Towers in the middle cover several rings.',
+    cols: 9, rows: 12, cash: 300, lives: 20, hp: 2.0,
+    theme: { ground: ['#1f1428', '#2e1a2a'], road: ['#7c5a6a', '#94707f', '#6a4656'] },
+    paths: [[[-0.8, 0.5], [7.5, 0.5], [7.5, 10.5], [1.5, 10.5], [1.5, 2.5], [5.5, 2.5], [5.5, 8.5], [3.5, 8.5], [3.5, 4.9]]],
+    waves: [
+      [['drone', 8, 1.3, 0]],
+      [['skitter', 12, .7, 0], ['drone', 4, 1.2, 7]],
+      [['drone', 10, 1, 0], ['brute', 3, 2.6, 5]],
+      [['skitter', 18, .45, 0], ['splitter', 3, 2, 6]],
+      [['wraith', 6, 1.2, 0], ['drone', 10, .8, 3]],
+      [['brute', 5, 2, 0], ['splitter', 5, 1.6, 4]],
+      [['skitter', 30, .25, 0], ['wraith', 8, .9, 4]],
+      [['brute', 8, 1.5, 0], ['splitter', 8, 1.2, 3]],
+      [['wraith', 14, .7, 0], ['brute', 5, 2, 5]],
+      [['queen', 1, 1, 0], ['drone', 18, .5, 2], ['skitter', 20, .4, 8]],
+      [['brute', 10, 1.3, 0], ['splitter', 10, 1, 3], ['wraith', 10, .8, 8]],
+      [['queen', 1, 1, 0], ['brute', 6, 2, 4], ['wraith', 10, .9, 10], ['queen', 1, 1, 24], ['skitter', 30, .3, 30]]
+    ]
+  },
+  {
+    id: 'twin-canyons', name: 'Twin Canyons', blurb: 'Two rifts, two roads that meet halfway. Guard the junction.',
+    cols: 9, rows: 12, cash: 340, lives: 20, hp: 1.6,
+    theme: { ground: ['#2a1a10', '#3a2414'], road: ['#9a6a3e', '#b4824f', '#80562f'] },
+    paths: [
+      [[1.5, -0.8], [1.5, 3.5], [4.5, 3.5], [4.5, 5.5], [1.5, 5.5], [1.5, 8.5], [7.5, 8.5], [7.5, 10.5], [4.5, 10.5], [4.5, 11.4]],
+      [[7.5, -0.8], [7.5, 3.5], [4.5, 3.5], [4.5, 5.5], [1.5, 5.5], [1.5, 8.5], [7.5, 8.5], [7.5, 10.5], [4.5, 10.5], [4.5, 11.4]]
+    ],
+    waves: [
+      [['drone', 8, 1.2, 0]],
+      [['skitter', 14, .6, 0]],
+      [['drone', 10, .9, 0], ['brute', 2, 3, 5]],
+      [['splitter', 6, 1.5, 0], ['skitter', 12, .5, 4]],
+      [['wraith', 8, 1, 0], ['brute', 3, 2.5, 4]],
+      [['skitter', 30, .3, 0], ['drone', 10, .7, 3]],
+      [['brute', 8, 1.6, 0], ['wraith', 8, .9, 3]],
+      [['splitter', 12, 1, 0], ['drone', 14, .6, 2]],
+      [['queen', 1, 1, 0, 0], ['skitter', 24, .4, 3]],
+      [['brute', 12, 1.2, 0], ['wraith', 12, .8, 4]],
+      [['splitter', 12, 1, 0], ['brute', 8, 1.5, 4], ['skitter', 30, .3, 8]],
+      [['wraith', 20, .6, 0], ['brute', 10, 1.3, 5]],
+      [['queen', 1, 1, 0, 0], ['queen', 1, 1, 6, 1], ['brute', 10, 1.6, 6], ['splitter', 10, 1.2, 10], ['wraith', 12, .8, 14]]
+    ]
+  },
+  {
+    id: 'ember-narrows', name: 'Ember Narrows', blurb: 'A short road through hot rock. Aliens reach the dome fast.',
+    cols: 9, rows: 12, cash: 380, lives: 20, hp: 2.0,
+    theme: { ground: ['#2e0f0c', '#40160e'], road: ['#9a4f2e', '#bf6a3c', '#7a3a20'] },
+    paths: [[[4.5, -0.8], [4.5, 2.5], [1.5, 2.5], [1.5, 5.5], [7.5, 5.5], [7.5, 8.5], [4.5, 8.5], [4.5, 11.4]]],
+    waves: [
+      [['drone', 8, 1.2, 0]],
+      [['skitter', 14, .55, 0]],
+      [['drone', 12, .8, 0], ['brute', 3, 2.4, 5]],
+      [['splitter', 6, 1.4, 0], ['wraith', 4, 1.2, 5]],
+      [['skitter', 30, .3, 0]],
+      [['brute', 6, 1.8, 0], ['drone', 12, .6, 3]],
+      [['wraith', 12, .8, 0], ['splitter', 6, 1.3, 4]],
+      [['brute', 10, 1.4, 0], ['skitter', 24, .35, 5]],
+      [['queen', 1, 1, 0], ['drone', 20, .5, 3]],
+      [['splitter', 14, .9, 0], ['wraith', 12, .7, 4]],
+      [['brute', 14, 1.1, 0], ['skitter', 30, .3, 6]],
+      [['queen', 1, 1, 0], ['wraith', 16, .6, 3], ['queen', 1, 1, 18]],
+      [['brute', 14, 1, 0], ['splitter', 12, .9, 4], ['wraith', 14, .6, 8]],
+      [['queen', 2, 10, 0], ['brute', 12, 1.2, 3], ['skitter', 40, .25, 8], ['wraith', 14, .7, 14]]
+    ]
+  },
+  {
+    id: 'hive-gate', name: 'Hive Gate', blurb: 'Aliens pour in from both sides at once. The final stand.',
+    cols: 9, rows: 12, cash: 400, lives: 20, hp: 1.5,
+    theme: { ground: ['#1c0f26', '#2a1236'], road: ['#7d5a8a', '#9a74a8', '#634370'] },
+    paths: [
+      [[-0.8, 1.5], [3.5, 1.5], [3.5, 4.5], [1.5, 4.5], [1.5, 8.5], [4.5, 8.5], [4.5, 11.4]],
+      [[9.8, 1.5], [5.5, 1.5], [5.5, 4.5], [7.5, 4.5], [7.5, 8.5], [4.5, 8.5], [4.5, 11.4]]
+    ],
+    waves: [
+      [['drone', 10, 1, 0]],
+      [['skitter', 18, .5, 0]],
+      [['drone', 12, .8, 0], ['brute', 4, 2.2, 5]],
+      [['splitter', 8, 1.3, 0], ['skitter', 14, .45, 4]],
+      [['wraith', 10, .9, 0], ['brute', 4, 2.2, 4]],
+      [['skitter', 36, .25, 0], ['drone', 12, .6, 3]],
+      [['brute', 10, 1.4, 0], ['wraith', 10, .8, 3]],
+      [['splitter', 14, .9, 0], ['drone', 16, .5, 2]],
+      [['queen', 1, 1, 0, 0], ['skitter', 30, .35, 3]],
+      [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4]],
+      [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8]],
+      [['queen', 1, 1, 0, 1], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8]],
+      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8]],
+      [['queen', 1, 1, 0, 0], ['queen', 1, 1, 0, 1], ['skitter', 40, .25, 6], ['brute', 12, 1.2, 10]],
+      [['queen', 1, 1, 0, 0], ['queen', 1, 1, 8, 1], ['brute', 14, 1.2, 4], ['splitter', 12, 1, 10], ['wraith', 18, .6, 14], ['queen', 1, 1, 26, 0]]
+    ]
   }
-  const s = SEGS[SEGS.length - 1]; return [s.bx, s.by, s.ang];
-}
-const ROAD = new Set();
-for (const s of SEGS) {
-  const n = Math.ceil(s.len * 4);
-  for (let i = 0; i <= n; i++) {
-    const x = Math.floor(s.ax + (s.bx - s.ax) * i / n), y = Math.floor(s.ay + (s.by - s.ay) * i / n);
-    if (x >= 0 && y >= 0 && x < COLS && y < ROWS) ROAD.add(x + ',' + y);
+];
+/* LEVELS:END */
+
+/* ---------- Board (set by loadLevel) ---------- */
+let LEVEL = 0, LV, COLS, ROWS, PATHS, ROUTES, ROAD, BASE, WAVES;
+function buildRoute(pts) {
+  const segs = []; let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], len = Math.hypot(bx - ax, by - ay);
+    segs.push({ ax, ay, bx, by, len, s: total, ang: Math.atan2(by - ay, bx - ax) }); total += len;
   }
+  return { pts, segs, total };
 }
-const BASE = [4.5, 13.3];
+function posAt(d, pi) {
+  const R = ROUTES[pi || 0]; d = Math.max(0, Math.min(R.total, d));
+  for (const s of R.segs) if (d <= s.s + s.len) { const f = (d - s.s) / s.len; return [s.ax + (s.bx - s.ax) * f, s.ay + (s.by - s.ay) * f, s.ang]; }
+  const s = R.segs[R.segs.length - 1]; return [s.bx, s.by, s.ang];
+}
+function loadLevel(i) {
+  LEVEL = Math.max(0, Math.min(LEVELS.length - 1, i)); LV = LEVELS[LEVEL];
+  COLS = LV.cols; ROWS = LV.rows; PATHS = LV.paths; WAVES = LV.waves;
+  ROUTES = PATHS.map(buildRoute); ROAD = new Set();
+  for (const R of ROUTES) for (const s of R.segs) {
+    const n = Math.ceil(s.len * 4);
+    for (let k = 0; k <= n; k++) { const x = Math.floor(s.ax + (s.bx - s.ax) * k / n), y = Math.floor(s.ay + (s.by - s.ay) * k / n); if (x >= 0 && y >= 0 && x < COLS && y < ROWS) ROAD.add(x + ',' + y); }
+  }
+  const last = PATHS[0][PATHS[0].length - 1]; BASE = [last[0], last[1]];
+}
+loadLevel(0);
 
 /* ---------- Content ---------- */
 const TOWERS = {
@@ -180,24 +313,10 @@ const FOES = {
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true },
   queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
 };
-// [type, count, gap seconds, start delay seconds]
-const WAVES = [
-  [['drone', 6, 1.6, 0]],
-  [['skitter', 8, .9, 0], ['drone', 4, 1.3, 8]],
-  [['drone', 9, 1.1, 0], ['brute', 2, 3, 6]],
-  [['skitter', 14, .55, 0], ['drone', 6, 1, 5]],
-  [['splitter', 5, 1.9, 0], ['drone', 8, 1, 4]],
-  [['wraith', 7, 1.1, 0], ['brute', 3, 2.5, 4]],
-  [['skitter', 28, .28, 0], ['splitter', 6, 1.3, 2]],
-  [['brute', 8, 1.6, 0], ['wraith', 10, .8, 2]],
-  [['splitter', 10, 1.1, 0], ['drone', 15, .55, 1], ['brute', 4, 2, 6]],
-  [['queen', 1, 1, 0], ['skitter', 20, .5, 3]],
-  [['brute', 9, 1.4, 0], ['wraith', 10, .9, 3], ['skitter', 24, .35, 8]],
-  [['queen', 1, 1, 0], ['brute', 5, 2.4, 5], ['splitter', 5, 2, 10], ['wraith', 8, 1, 16], ['queen', 1, 1, 28]]
-];
-const START_CASH = 300, START_LIVES = 20, WAVE_GAP = 15, EARLY_BONUS = 15;
+const WAVE_GAP = 15, EARLY_BONUS = 15;
 // gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.8x, wave 12 = 2.5x
-const hpScale = w => 1 + .08 * (w - 1) + .005 * (w - 1) ** 2;
+// a level's extra toughness (LV.hp) phases in over its first 6 waves, so every level opens gently
+const hpScale = w => (1 + .08 * (w - 1) + .005 * (w - 1) ** 2) * (1 + (LV.hp - 1) * Math.min(1, (w - 1) / 6));
 const TIP_ORDER = ['queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
 const TIPS = {
   drone: 'pulse turrets make short work of drones.',
@@ -231,7 +350,7 @@ function sfx(k) {
 /* ---------- State ---------- */
 let S;
 function newGame() {
-  S = { cash: START_CASH, lives: START_LIVES, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
+  S = { level: LEVEL, cash: LV.cash, lives: LV.lives, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
   S.started = null;
   refreshUI(true);
 }
@@ -246,16 +365,16 @@ function launch() {
   }
   if (S.wave > 0) { const inc = 15 + 3 * S.wave; S.cash += inc; addText(BASE[0], BASE[1] - 1.5, '+' + inc + ' supply drop', '#b6ff3b'); }
   S.wave++;
-  for (const [type, count, gap, delay] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave });
+  for (const [type, count, gap, delay, path] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave, path, n: S.spawners.length });
   S.timer = null; audioOn(); saveCurrent();
   banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : '');
   refreshUI();
 }
 
-function makeFoe(type, w, d) {
-  const D = FOES[type], sc = hpScale(w);
-  const [x, y, a] = posAt(d);
-  return { type, D, hp: D.hp * sc, max: D.hp * sc, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: false, st: D.spawn || 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
+function makeFoe(type, w, d, pi) {
+  const D = FOES[type], sc = hpScale(w); pi = pi || 0;
+  const [x, y, a] = posAt(d, pi);
+  return { type, D, pi, hp: D.hp * sc, max: D.hp * sc, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: false, st: D.spawn || 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
 }
 
 function hurt(e, dmg, pierce) {
@@ -269,7 +388,7 @@ function kill(e) {
   addText(e.x, e.y - .3, '+' + e.D.bounty, '#ffd166');
   burst(e.x, e.y, e.D.color, e.D.r * 18 + 4);
   sfx('pop');
-  if (e.D.split) for (let i = 0; i < e.D.split; i++) S.foes.push(makeFoe('skitter', e.w, Math.max(0, e.d - i * .28)));
+  if (e.D.split) for (let i = 0; i < e.D.split; i++) S.foes.push(makeFoe('skitter', e.w, Math.max(0, e.d - i * .28), e.pi));
   if (e.type === 'queen') { S.shake = .5; burst(e.x, e.y, '#ffffff', 30); }
 }
 
@@ -321,7 +440,7 @@ function step(dt) {
   // spawning
   for (const sp of S.spawners) {
     sp.t -= dt;
-    while (sp.t <= 0 && sp.left > 0) { S.foes.push(makeFoe(sp.type, sp.w, 0)); sp.left--; sp.t += sp.gap; }
+    while (sp.t <= 0 && sp.left > 0) { S.foes.push(makeFoe(sp.type, sp.w, 0, sp.path != null ? sp.path : sp.n++ % ROUTES.length)); sp.left--; sp.t += sp.gap; }
   }
   const was = spawning();
   S.spawners = S.spawners.filter(s => s.left > 0);
@@ -339,11 +458,11 @@ function step(dt) {
     e.hit -= dt;
     e.d += foeSpeed(e) * dt;
     if (e.D.phase) { e.pt += dt; e.phased = (e.pt % 3.4) > 2.4; }
-    if (e.D.spawn) { e.st -= dt; if (e.st <= 0 && e.d > .5) { e.st = e.D.spawn; S.foes.push(makeFoe('skitter', e.w, e.d - .3)); } }
-    const [x, y, a] = posAt(e.d);
+    if (e.D.spawn) { e.st -= dt; if (e.st <= 0 && e.d > .5) { e.st = e.D.spawn; S.foes.push(makeFoe('skitter', e.w, e.d - .3, e.pi)); } }
+    const [x, y, a] = posAt(e.d, e.pi);
     const na = a + Math.PI / 2; e.x = x + Math.cos(na) * e.off; e.y = y + Math.sin(na) * e.off; e.a = a;
     if (Math.abs(Math.cos(a)) > .5) e.face = Math.cos(a) > 0 ? 1 : -1;
-    if (e.d >= TOTAL) {
+    if (e.d >= ROUTES[e.pi].total) {
       e.dead = true; S.lives = Math.max(0, S.lives - e.D.leak); S.leaks[e.type] = (S.leaks[e.type] || 0) + e.D.leak; S.hurtFlash = .5; S.shake = .25; sfx('leak');
       ring(BASE[0], BASE[1], 1.2, '#ff4d6d', .5);
       if (S.lives <= 0 && !S.over) { S.over = true; setTimeout(() => showOverlay('lose'), 900); }
@@ -377,7 +496,7 @@ function step(dt) {
     if (T.kind === 'bullet') { S.shots.push({ k: 'b', x: mx, y: my, tg: e, tx: e.x, ty: e.y, dmg: T.dmg[lv], c: T.color }); sfx('pulse'); }
     else if (T.kind === 'beam') { hurt(e, T.dmg[lv], true); S.fx.push({ k: 'beam', x: mx, y: my, x2: e.x, y2: e.y, c: T.color, t: 0, life: .22 }); burst(e.x, e.y, T.color, 6); sfx('rail'); }
     else if (T.kind === 'shell') {
-      const [px, py] = posAt(e.d + foeSpeed(e) * .8);
+      const [px, py] = posAt(e.d + foeSpeed(e) * .8, e.pi);
       S.shots.push({ k: 's', sx: mx, sy: my, tx: px, ty: py, t: 0, dur: .8, dmg: T.dmg[lv], rad: T.splash[lv], c: T.color }); sfx('mortar');
     } else if (T.kind === 'chain') {
       const hit = [e]; let cur = e, dmg = T.dmg[lv];
@@ -442,8 +561,8 @@ function resize() {
 function makeBg() {
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const g = bg.getContext('2d'); g.setTransform(TS * DPR, 0, 0, TS * DPR, 0, 0);
-  const R = rng(7);
-  const grd = g.createLinearGradient(0, 0, 0, ROWS); grd.addColorStop(0, '#2c1020'); grd.addColorStop(1, '#3d1a1c');
+  const R = rng(7 + LEVEL * 101);
+  const grd = g.createLinearGradient(0, 0, 0, ROWS); grd.addColorStop(0, LV.theme.ground[0]); grd.addColorStop(1, LV.theme.ground[1]);
   g.fillStyle = grd; g.fillRect(0, 0, COLS, ROWS);
   // dust speckles
   for (let i = 0; i < 900; i++) { g.fillStyle = R() < .5 ? '#ffffff0d' : '#0000001a'; const s = R() * .06 + .01; g.fillRect(R() * COLS, R() * ROWS, s, s); }
@@ -465,14 +584,15 @@ function makeBg() {
     for (const [cx, cy] of [[.12, .12], [.88, .12], [.12, .88], [.88, .88]]) { g.fillRect(x + cx - .03, y + cy - .03, .06, .06); }
   }
   // road
-  const road = () => { g.beginPath(); g.moveTo(PATH[0][0], PATH[0][1]); for (const p of PATH.slice(1)) g.lineTo(p[0], p[1]); };
+  const road = () => { g.beginPath(); for (const P of PATHS) { g.moveTo(P[0][0], P[0][1]); for (const p of P.slice(1)) g.lineTo(p[0], p[1]); } };
+  const rc = LV.theme.road;
   g.lineJoin = 'round'; g.lineCap = 'round';
   road(); g.strokeStyle = '#120609'; g.lineWidth = 1.04; g.stroke();
-  road(); g.strokeStyle = '#8f5b45'; g.lineWidth = .9; g.stroke();
-  road(); g.strokeStyle = '#a8705a'; g.lineWidth = .7; g.stroke();
-  road(); g.strokeStyle = '#7d4a39'; g.lineWidth = .04; g.setLineDash([.18, .22]); g.stroke(); g.setLineDash([]);
+  road(); g.strokeStyle = rc[0]; g.lineWidth = .9; g.stroke();
+  road(); g.strokeStyle = rc[1]; g.lineWidth = .7; g.stroke();
+  road(); g.strokeStyle = rc[2]; g.lineWidth = .04; g.setLineDash([.18, .22]); g.stroke(); g.setLineDash([]);
   for (let i = 0; i < 260; i++) {
-    const [x, y] = posAt(R() * TOTAL); g.fillStyle = R() < .5 ? '#c08a6e55' : '#5c302455';
+    const pi = Math.floor(R() * ROUTES.length), [x, y] = posAt(R() * ROUTES[pi].total, pi); g.fillStyle = R() < .5 ? '#c08a6e55' : '#5c302455';
     g.beginPath(); g.arc(x + (R() - .5) * .7, y + (R() - .5) * .7, .02 + R() * .04, 0, 6.283); g.fill();
   }
 }
@@ -760,8 +880,8 @@ function drawFoe(g, e, tm) {
   }
 }
 
-function drawRift(g, tm) {
-  const x = PATH[0][0], y = .25;
+function drawRift(g, tm, P) {
+  const x = Math.max(.3, Math.min(COLS - .3, P[0][0])), y = Math.max(.25, Math.min(ROWS - .3, P[0][1]));
   g.save(); g.translate(x, y);
   const q = g.createRadialGradient(0, 0, 0, 0, 0, 1.1); q.addColorStop(0, '#b6ff3b66'); q.addColorStop(1, '#b6ff3b00');
   g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1.1, 0, 6.283); g.fill();
@@ -776,12 +896,12 @@ function drawRift(g, tm) {
 }
 
 function drawBase(g, tm) {
-  const [x, y] = [BASE[0], 13.55];
+  const [x, y] = [BASE[0], Math.min(ROWS - .45, BASE[1] + .25)];
   g.save(); g.translate(x, y);
-  g.fillStyle = '#20232d'; g.fillRect(-1.1, -.05, 2.2, .5);
-  g.fillStyle = '#596075'; g.fillRect(-1.1, -.08, 2.2, .07);
+  g.fillStyle = '#20232d'; g.fillRect(-.95, -.05, 1.9, .45);
+  g.fillStyle = '#596075'; g.fillRect(-.95, -.08, 1.9, .07);
   const hurt = S.hurtFlash > 0;
-  const lf = S.lives / START_LIVES;
+  const lf = S.lives / LV.lives;
   g.fillStyle = hurt ? '#ff4d6d55' : `rgba(95,225,255,${.18 + .12 * lf})`;
   g.strokeStyle = hurt ? '#ff4d6d' : '#9feaff'; g.lineWidth = .05;
   g.beginPath(); g.arc(0, 0, .75, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
@@ -801,7 +921,7 @@ function render() {
   let sx = 0, sy = 0; if (S.shake > 0) { sx = (Math.random() - .5) * S.shake * 14; sy = (Math.random() - .5) * S.shake * 14; }
   ctx.drawImage(bg, sx, sy);
   ctx.setTransform(TS * DPR, 0, 0, TS * DPR, sx, sy);
-  drawRift(ctx, tm);
+  for (const P of PATHS) drawRift(ctx, tm, P);
   drawBase(ctx, tm);
 
   // placement preview
@@ -942,7 +1062,7 @@ function refreshUI(force) {
   else { const s = Math.ceil(S.timer); wb.textContent = `Wave ${S.wave + 1} in ${s}s · start now` + (Math.floor(S.timer) > 0 ? ` +${Math.min(EARLY_BONUS, Math.floor(S.timer))}` : ''); wb.disabled = false; wb.className = ''; }
   $('prog').style.width = (S.wave - (spawning() || S.foes.length ? .5 : 0)) / WAVES.length * 100 + '%';
   const info = $('info'), t = S.sel;
-  info.classList.toggle('on', !!t); shop.style.display = t ? 'none' : '';
+  info.classList.toggle('on', !!t); if (t) info.classList.toggle('top', t.y > ROWS * .55);
   if (t) {
     const T = t.T, lv = t.lv, nx = lv < 2 ? lv + 1 : null;
     const key = [t.gx, t.gy, lv, t.aim, S.cash >= (nx ? T.cost[nx] : 1e9)].join();
@@ -973,10 +1093,9 @@ function refreshUI(force) {
     const tip = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? TIPS.upgrade : TIPS[TIP_ORDER.find(t => types.includes(t))];
     h.innerHTML = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : '');
   }
-  else h.textContent = S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : 'Lit-up defenses are ones you can afford.';
+  else h.textContent = !learned && S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : '';
   $('pausetag').classList.toggle('on', S.paused);
   $('spd').textContent = S.speed + 'x';
-  $('sndw').style.display = muted ? 'none' : '';
 }
 
 shop.addEventListener('click', e => {
@@ -1005,27 +1124,26 @@ $('sell').onclick = () => sell(S.sel);
 $('aim').onclick = () => { const t = S.sel; if (!t) return; t.aim = AIMS[(AIMS.indexOf(t.aim) + 1) % AIMS.length]; refreshUI(); };
 $('wave').onclick = () => launch();
 $('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; refreshUI(); };
-$('pz').onclick = () => { S.paused = !S.paused; refreshUI(); };
-$('snd').onclick = () => { muted = !muted; try { localStorage.setItem('dustline-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) audioOn(); refreshUI(); };
+$('pz').onclick = () => { audioOn(); showOverlay('pause'); };
 addEventListener('keydown', ev => {
-  if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
+  if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ' || ((ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') && ovKind === 'pause')) { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
   const n = parseInt(ev.key, 10);
   if (n >= 1 && n <= 5) { const k = ORDER[n - 1]; S.sel = null; S.build = S.build === k ? null : k; }
   else if (ev.key === ' ') { ev.preventDefault(); launch(); }
   else if (ev.key === 'Escape') { S.build = null; S.sel = null; }
   else if (ev.key === 'u' || ev.key === 'U') upgrade(S.sel);
-  else if (ev.key === 'p' || ev.key === 'P') S.paused = !S.paused;
+  else if (ev.key === 'p' || ev.key === 'P') { showOverlay('pause'); return; }
   else return;
   refreshUI();
 });
 
 /* ---------- Run history (kept on this device) ---------- */
-const BALANCE = 'b4', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
+const BALANCE = 'b5', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
 function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function snapshot(result) {
   const alive = {}; for (const t of S.towers) { const k = t.type + ' L' + (t.lv + 1); alive[k] = (alive[k] || 0) + 1; }
   const worst = Object.entries(S.leaks).sort((a, b) => b[1] - a[1])[0];
-  return { when: S.started, balance: BALANCE, result, wave: S.wave, lives: S.lives, kills: S.kills, minutes: +(S.t / 60).toFixed(1), cashLeft: S.cash, built: S.built, upgrades: S.ups, sold: S.sold, finalDefenses: alive, livesLostTo: S.leaks, lostMostTo: worst ? FOES[worst[0]].name : null };
+  return { when: S.started, balance: BALANCE, level: LV.name, result, wave: S.wave, lives: S.lives, kills: S.kills, minutes: +(S.t / 60).toFixed(1), cashLeft: S.cash, built: S.built, upgrades: S.ups, sold: S.sold, finalDefenses: alive, livesLostTo: S.leaks, lostMostTo: worst ? FOES[worst[0]].name : null };
 }
 function loadRuns() { try { return JSON.parse(localStorage.getItem(RUNS_KEY)) || []; } catch (e) { return []; } }
 function pushRun(r) { try { const a = loadRuns(); a.push(r); localStorage.setItem(RUNS_KEY, JSON.stringify(a.slice(-200))); localStorage.removeItem(CUR_KEY); } catch (e) {} }
@@ -1040,10 +1158,10 @@ function showRuns(back) {
   const avg = runs.length ? (runs.reduce((a, r) => a + r.wave, 0) / runs.length).toFixed(1) : 0;
   const lab = { win: 'Won', lose: 'Lost', quit: 'Left' };
   const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const rows = runs.slice().reverse().slice(0, 30).map(r => `<tr><td>${esc(r.when || '')}</td><td>${lab[r.result] || ''}</td><td>${r.wave}</td><td>${r.lives}</td><td>${esc(r.lostMostTo || '-')}</td></tr>`).join('');
+  const rows = runs.slice().reverse().slice(0, 30).map(r => `<tr><td>${esc((r.when || '').slice(5))}</td><td>${esc(r.level || 'Rust Flats')}</td><td>${lab[r.result] || ''}</td><td>${r.wave}</td><td>${r.lives}</td><td>${esc(r.lostMostTo || '-')}</td></tr>`).join('');
   box.innerHTML = `<h2>Your runs</h2>
     <p>${runs.length ? `${runs.length} attempt${runs.length > 1 ? 's' : ''}, ${wins} won, average wave reached ${avg}.` : 'No runs recorded yet. Finish a game and it shows up here.'}</p>
-    ${runs.length ? `<div class="runs"><table><thead><tr><th>Started</th><th>Result</th><th>Wave</th><th>Lives</th><th>Most lives lost to</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    ${runs.length ? `<div class="runs"><table><thead><tr><th>Started</th><th>Level</th><th>Result</th><th>Wave</th><th>Lives</th><th>Lost most to</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
     <p class="note">Saved only in this browser on this device.</p>
     <div class="row">${runs.length ? '<button id="cp">Copy all runs</button>' : ''}<button id="bk">Back</button></div><small id="cpmsg"></small>`;
   $('bk').onclick = back;
@@ -1054,27 +1172,59 @@ function showRuns(back) {
   };
 }
 
-function best() { try { return +localStorage.getItem('dustline-best') || 0; } catch (e) { return 0; } }
-function saveBest(w) { try { if (w > best()) localStorage.setItem('dustline-best', w); } catch (e) {} }
+/* ---------- Progress and menus ---------- */
+const PROG_KEY = 'dustline-progress';
+function loadProg() { try { return JSON.parse(localStorage.getItem(PROG_KEY)) || { stars: {} }; } catch (e) { return { stars: {} }; } }
+function starsFor(lives, max) { return lives >= max * .9 ? 3 : lives >= max * .5 ? 2 : 1; }
+function saveStars(id, n) { try { const p = loadProg(); if ((p.stars[id] || 0) < n) p.stars[id] = n; localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
+// players who beat Rust Flats before levels existed keep that win
+try { if (+localStorage.getItem('dustline-best') >= 12 && !loadProg().stars['rust-flats']) saveStars('rust-flats', 1); } catch (e) {}
+const unlocked = i => i === 0 || (loadProg().stars[LEVELS[i - 1].id] || 0) > 0;
+const starTxt = n => '★'.repeat(n) + '<s>' + '★'.repeat(3 - n) + '</s>';
+function levelList() {
+  const p = loadProg(); let next = LEVELS.findIndex(L => !p.stars[L.id]);
+  return '<div class="lvls">' + LEVELS.map((L, i) => {
+    const st = p.stars[L.id] || 0, open = unlocked(i);
+    return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' disabled'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb : 'Beat ' + LEVELS[i - 1].name + ' to unlock'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) : open ? '' : 'Locked'}</i></button>`;
+  }).join('') + '</div>';
+}
+function startLevel(i) { if (S && S.wave > 0 && !S.over) pushRun(snapshot('quit')); loadLevel(i); newGame(); resize(); $('ov').hidden = true; audioOn(); }
+let ovKind = '';
 function showOverlay(kind) {
-  const box = $('ovbox');
+  const box = $('ovbox'); ovKind = kind;
+  const runsBtn = loadRuns().length ? '<button id="runs" class="alt">Your runs</button>' : '';
+  const hasNext = LEVEL + 1 < LEVELS.length;
   if (kind === 'start') {
-    const b = best();
-    box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching down the dust road toward the last colony on this moon. Hold the line for 12 waves.</p>
-      <ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Every alien that reaches the dome costs lives.</li></ul>
-      <canvas id="lineup" width="720" height="200"></canvas><button id="ovgo">Defend the colony</button>${loadRuns().length ? '<button id="runs" class="alt">Your runs</button>' : ''}${b ? `<small>Best: ${b >= WAVES.length ? 'colony saved' : 'reached wave ' + b}</small>` : ''}`;
-  } else if (kind === 'again') {
-    box.innerHTML = `<h2>Ready for another go?</h2><p>The aliens are regrouping at the rift.</p><button id="ovgo">Play again</button><button id="runs" class="alt">Your runs</button>`;
+    const fresh = !Object.keys(loadProg().stars).length;
+    box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
+      <canvas id="lineup" width="720" height="200"></canvas>
+      <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
+      ${levelList()}${runsBtn}`;
+  } else if (kind === 'pause') {
+    S.paused = true;
+    box.innerHTML = `<h2>Paused</h2><p>${LV.name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
+      <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><button id="snd" class="alt">Sound: ${muted ? 'off' : 'on'}</button>`;
   } else if (kind === 'lose') {
-    saveBest(S.wave); pushRun(snapshot('lose'));
-    box.innerHTML = `<h2>The colony fell</h2><p>You held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="runs" class="alt">Your runs</button>`;
-  } else {
-    saveBest(WAVES.length); pushRun(snapshot('win'));
-    box.innerHTML = `<h2>Colony saved</h2><p>All ${WAVES.length} waves beaten with ${S.lives} of ${START_LIVES} lives left and ${S.kills} aliens destroyed.</p><button id="ovgo">Play again</button><button id="runs" class="alt">Your runs</button>`;
+    pushRun(snapshot('lose'));
+    box.innerHTML = `<h2>The colony fell</h2><p>${LV.name}: you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
+  } else if (kind === 'win') {
+    pushRun(snapshot('win'));
+    const n = starsFor(S.lives, LV.lives); saveStars(LV.id, n);
+    box.innerHTML = `<h2>${LV.name} saved</h2><div class="stars">${starTxt(n)}</div><p>All ${WAVES.length} waves beaten with ${S.lives} of ${LV.lives} lives left.${n < 3 ? ' Keep at least ' + Math.ceil(LV.lives * .9) + ' lives for 3 stars.' : ''}${hasNext ? '' : ' That was the last level. You saved every colony!'}</p>
+      ${hasNext ? `<button id="ovgo">Next: ${LEVELS[LEVEL + 1].name}</button><button id="restart" class="alt">Play again</button>` : '<button id="ovgo">Play again</button>'}<button id="menu" class="alt">All levels</button><button id="runs" class="alt">Your runs</button>`;
   }
-  $('ov').hidden = false;
-  if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'start' ? 'start' : 'again'));
-  $('ovgo').onclick = () => { audioOn(); $('ov').hidden = true; if (kind !== 'start') newGame(); };
+  $('ov').hidden = false; $('ov').scrollTop = 0; box.scrollTop = 0;
+  for (const b of box.querySelectorAll('[data-lv]')) b.onclick = () => startLevel(+b.dataset.lv);
+  if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'pause' ? 'pause' : 'start'));
+  if ($('menu')) $('menu').onclick = () => { if (kind === 'pause' && S.wave > 0) saveCurrent(); showOverlay('start'); };
+  if ($('restart')) $('restart').onclick = () => startLevel(LEVEL);
+  if ($('snd')) $('snd').onclick = () => { muted = !muted; try { localStorage.setItem('dustline-muted', muted ? '1' : '0'); } catch (e) {} if (!muted) audioOn(); $('snd').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
+  if ($('ovgo')) $('ovgo').onclick = () => {
+    audioOn();
+    if (kind === 'pause') { S.paused = false; $('ov').hidden = true; refreshUI(); }
+    else if (kind === 'win' && hasNext) startLevel(LEVEL + 1);
+    else startLevel(LEVEL);
+  };
 }
 
 function drawLineup(tm) {
@@ -1111,7 +1261,12 @@ showOverlay('start');
 requestAnimationFrame(frame);
 
 // hook for automated tests
-window.dustline = { get S() { return S; }, step, build, launch, upgrade, sell, newGame, TOWERS, FOES, WAVES, ROAD, COLS, ROWS };
+// load(i) switches level and starts a fresh game; step(dt) advances the simulation without rendering.
+window.dustline = {
+  get S() { return S; }, get WAVES() { return WAVES; }, get ROAD() { return ROAD; }, get COLS() { return COLS; }, get ROWS() { return ROWS; },
+  get ROUTES() { return ROUTES; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
+  load(i) { loadLevel(i); newGame(); resize(); }, canBuild, step, build, launch, upgrade, sell, newGame
+};
 }
 </script>
 </body>
