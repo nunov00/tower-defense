@@ -40,9 +40,9 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 | Brute | high | slow | Armor: every hit loses 6 damage (never less than a quarter of the hit) | 14 | 2 |
 | Splitter | medium | medium-slow | Bursts into 3 skitters when it dies | 8 | 2 |
 | Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
-| Hive queen | huge | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
+| Hive queen | huge (2000 base) | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
 
-Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.4x its base health, wave 8 about 2.3x and wave 12 about 3.7x. The opening is meant to be forgiving and the finale tough.
+Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.9x and wave 12 about 2.7x. The opening is meant to be forgiving and the finale tough.
 
 ## Waves
 
@@ -63,10 +63,11 @@ Health grows slowly in the first waves and faster later on: a wave 4 alien has a
 
 ## Economy
 
-- Start with 260 credits and 20 lives.
+- Start with 300 credits and 20 lives.
 - A supply drop arrives with every wave after the first: 15 credits plus 3 per wave reached.
 - Bounties for every kill.
-- After a wave finishes arriving, a 20 second countdown starts for the next. Launching early pays 2 credits for every second left on the clock.
+- Waves never pile up: the next wave only starts counting down (15 seconds) once every alien from the last one is gone. Starting it early pays a bonus of up to 15 credits, and confident players can send the next wave while aliens are still on the road for the full 15.
+- The map ends after wave 12 with a victory screen. A banner announces each wave ("Wave 3 of 12") and each clear, and the header shows wave progress.
 - Selling refunds 70%.
 
 ## Controls

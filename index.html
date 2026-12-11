@@ -23,6 +23,8 @@ button:disabled{opacity:.45;cursor:default}
 #top{grid-area:top;display:flex;gap:6px;align-items:center;padding:8px 8px 4px}
 .stat{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:40px;font-weight:700;font-size:17px;white-space:nowrap}
 .stat svg{width:16px;height:16px;flex:none}
+.stat{position:relative;overflow:hidden}
+#prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--acid);transition:width .4s}
 .stat small{font-weight:500;color:var(--dim);font-size:13px}
 #top .sp{flex:1}
 #top button{width:44px;padding:0;display:grid;place-items:center;font-weight:700}
@@ -97,7 +99,7 @@ button:disabled{opacity:.45;cursor:default}
   <div id="top">
     <div class="stat" title="Lives"><svg viewBox="0 0 16 16"><path d="M8 1.5 14 4v4.2c0 3.2-2.6 5.6-6 6.6-3.4-1-6-3.4-6-6.6V4z" fill="#ff4d6d"/></svg><span id="lives">20</span></div>
     <div class="stat" id="cashbox" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
-    <div class="stat" title="Wave"><small>Wave</small><span id="wv">0/12</span></div>
+    <div class="stat" id="wvbox" title="Wave progress"><small>Wave</small><span id="wv">0/12</span><i id="prog"></i></div>
     <div class="sp"></div>
     <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
     <button id="pz" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
@@ -164,7 +166,7 @@ const FOES = {
   brute:    { name: 'Brute', hp: 240, spd: .75, bounty: 14, armor: 6, leak: 2, r: .42, color: '#b884ff' },
   splitter: { name: 'Splitter', hp: 130, spd: 1.0, bounty: 8, armor: 0, leak: 2, r: .36, color: '#ffb347', split: 3 },
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true },
-  queen:    { name: 'Hive queen', hp: 2600, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
+  queen:    { name: 'Hive queen', hp: 2000, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
 };
 // [type, count, gap seconds, start delay seconds]
 const WAVES = [
@@ -181,9 +183,9 @@ const WAVES = [
   [['brute', 12, 1.2, 0], ['wraith', 14, .7, 2], ['skitter', 30, .3, 6]],
   [['queen', 2, 12, 0], ['brute', 8, 2, 4], ['splitter', 8, 1.6, 8], ['wraith', 12, .8, 10]]
 ];
-const START_CASH = 260, START_LIVES = 20, WAVE_GAP = 20;
-// gentle early, steeper late: wave 1 = 1x, wave 4 = 1.4x, wave 8 = 2.3x, wave 12 = 3.7x
-const hpScale = w => 1 + .1 * (w - 1) + .013 * (w - 1) ** 2;
+const START_CASH = 300, START_LIVES = 20, WAVE_GAP = 15, EARLY_BONUS = 15;
+// gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.9x, wave 12 = 2.7x
+const hpScale = w => 1 + .08 * (w - 1) + .007 * (w - 1) ** 2;
 const AIMS = ['first', 'strong', 'last'];
 const AIM_LABEL = { first: 'Aim: first', strong: 'Aim: strong', last: 'Aim: last' };
 
@@ -214,14 +216,17 @@ const spawning = () => S.spawners.length > 0;
 
 function launch() {
   if (S.over || S.wave >= WAVES.length || spawning()) return;
-  if (S.timer != null && S.wave > 0) {
-    const b = Math.floor(S.timer) * 2;
+  if (S.wave > 0) {
+    // bonus for not waiting: full bonus while aliens are still on the road, else 1 per second left
+    const b = S.timer == null ? EARLY_BONUS : Math.min(EARLY_BONUS, Math.floor(S.timer));
     if (b > 0) { S.cash += b; addText(BASE[0], BASE[1] - 1, '+' + b + ' early', '#ffd166'); }
   }
   if (S.wave > 0) { const inc = 15 + 3 * S.wave; S.cash += inc; addText(BASE[0], BASE[1] - 1.5, '+' + inc + ' supply drop', '#b6ff3b'); }
   S.wave++;
   for (const [type, count, gap, delay] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave });
-  S.timer = null; audioOn(); refreshUI();
+  S.timer = null; audioOn();
+  banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : '');
+  refreshUI();
 }
 
 function makeFoe(type, w, d) {
@@ -269,6 +274,7 @@ function sell(t) {
 }
 
 /* ---------- Effects ---------- */
+function banner(a, b) { S.banner = { a, b: b || '', t: 0 }; }
 function addText(x, y, s, c) { S.texts.push({ x, y, s, c, t: 0 }); }
 function burst(x, y, c, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = .5 + Math.random() * 2.2; S.fx.push({ k: 'p', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: .3 + Math.random() * .4, c, r: .03 + Math.random() * .05 }); } }
 function ring(x, y, r, c, life) { S.fx.push({ k: 'r', x, y, r, c, t: 0, life }); }
@@ -296,7 +302,10 @@ function step(dt) {
   const was = spawning();
   S.spawners = S.spawners.filter(s => s.left > 0);
   if (was && !spawning()) refreshUI();
-  if (!spawning() && S.wave > 0 && S.wave < WAVES.length && S.timer == null) { S.timer = WAVE_GAP; refreshUI(); }
+  // the next wave only starts counting down once the road is clear, so waves never pile up
+  if (!spawning() && S.foes.length === 0 && S.wave > 0 && S.wave < WAVES.length && S.timer == null && !S.over) {
+    S.timer = WAVE_GAP; banner('Wave ' + S.wave + ' cleared', (WAVES.length - S.wave) + ' to go'); refreshUI();
+  }
   if (S.timer != null) { S.timer -= dt; if (S.timer <= 0) launch(); }
 
   // foes
@@ -382,6 +391,7 @@ function step(dt) {
   S.fx = S.fx.filter(f => f.t < f.life);
   for (const x of S.texts) { x.t += dt; x.y -= dt * .6; }
   S.texts = S.texts.filter(x => x.t < .9);
+  if (S.banner) { S.banner.t += dt; if (S.banner.t > 2.2) S.banner = null; }
   S.shake = Math.max(0, S.shake - dt); S.hurtFlash = Math.max(0, S.hurtFlash - dt);
 
   if (!S.over && S.wave >= WAVES.length && !spawning() && S.foes.length === 0) {
@@ -844,6 +854,13 @@ function render() {
   ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, TS * .3)}px 'Chakra Petch',system-ui,sans-serif`;
   for (const x of S.texts) { ctx.globalAlpha = 1 - x.t / .9; ctx.fillStyle = '#000'; ctx.fillText(x.s, x.x * TS + 1, x.y * TS + 1); ctx.fillStyle = x.c; ctx.fillText(x.s, x.x * TS, x.y * TS); }
   ctx.globalAlpha = 1;
+  if (S.banner) {
+    const B = S.banner, a = Math.min(1, B.t * 4, (2.2 - B.t) * 2.5), cx = COLS * TS / 2, cy = ROWS * TS * .42;
+    ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#12081099'; ctx.fillRect(0, cy - TS * 1.1, COLS * TS, TS * (B.b ? 1.9 : 1.5));
+    ctx.font = `700 ${Math.round(TS * .75)}px 'Chakra Petch',system-ui,sans-serif`; ctx.fillStyle = '#b6ff3b'; ctx.fillText(B.a, cx, cy);
+    if (B.b) { ctx.font = `600 ${Math.round(TS * .36)}px 'Chakra Petch',system-ui,sans-serif`; ctx.fillStyle = '#f6ebe3'; ctx.fillText(B.b, cx, cy + TS * .55); }
+    ctx.globalAlpha = 1;
+  }
   if (S.hurtFlash > 0) { ctx.fillStyle = `rgba(255,40,70,${S.hurtFlash * .35})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 
@@ -870,7 +887,9 @@ function refreshUI(force) {
   else if (S.wave >= WAVES.length) { wb.textContent = 'Final wave'; wb.disabled = true; wb.className = 'wait'; }
   else if (spawning()) { wb.textContent = 'Wave ' + S.wave + ' incoming'; wb.disabled = true; wb.className = 'wait'; }
   else if (S.wave === 0) { wb.textContent = 'Launch wave 1'; wb.disabled = false; wb.className = ''; }
-  else { const s = Math.ceil(S.timer || 0); wb.textContent = `Wave ${S.wave + 1} in ${s}s · launch now +${Math.floor(S.timer || 0) * 2}`; wb.disabled = false; wb.className = ''; }
+  else if (S.timer == null) { wb.textContent = `Send wave ${S.wave + 1} early · +${EARLY_BONUS}`; wb.disabled = false; wb.className = 'wait'; }
+  else { const s = Math.ceil(S.timer); wb.textContent = `Wave ${S.wave + 1} in ${s}s · start now` + (Math.floor(S.timer) > 0 ? ` +${Math.min(EARLY_BONUS, Math.floor(S.timer))}` : ''); wb.disabled = false; wb.className = ''; }
+  $('prog').style.width = (S.wave - (spawning() || S.foes.length ? .5 : 0)) / WAVES.length * 100 + '%';
   const info = $('info'), t = S.sel;
   info.classList.toggle('on', !!t); shop.style.display = t ? 'none' : '';
   if (t) {
