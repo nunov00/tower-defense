@@ -45,6 +45,8 @@ Each defense has three levels. Upgrades raise damage and range. Selling refunds 
 | Nova mortar | 130 / 110 / 170 | Area damage | Slow arcing shells that blast groups; fast aliens can dodge them |
 | Rail lance | 150 / 120 / 190 | Heavy hitter | Very long range, huge hits that ignore armor |
 
+**Flyers:** pulse turrets, arc coils and rail lances can hit flying aliens (marked with a small ✈ on their dock card and a "Flyers: Yes" stat). Frost spires and mortars are ground only.
+
 Each attacking defense can be set to aim at the **first** alien on the road, the **strongest**, or the **last**.
 
 ## Aliens
@@ -56,9 +58,12 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 | Brute | high | slow | Armor: every hit loses 6 damage (never less than a quarter of the hit) | 14 | 2 |
 | Splitter | medium | medium-slow | Bursts into 3 skitters when it dies | 8 | 2 |
 | Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
+| Skyray | low (40 base) | slow | Flies: skips the road and glides along its own dotted sky route from the rift straight to the dome. Only pulse, arc and rail can hit it | 6 | 1 |
 | Hive queen | huge (1500 base) | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
 
 Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.8x and wave 12 about 2.5x. The opening is meant to be forgiving and the finale tough.
+
+Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 and wave 11) and from mid waves on in the other maps. The sky route is a gentle curve from each rift to the dome, drawn as a faint dotted line with drifting chevrons on maps that have flyers, so players can plan air cover along it. The wave banner says "Flyers incoming" the first time a wave brings them.
 
 ## Waves
 
@@ -112,7 +117,6 @@ Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty roa
 - More maps, including ones with two entrances
 - Endless mode after wave 12, and a best-score board
 - A sixth defense that boosts its neighbours
-- Flying aliens that ignore the road
 - Saved progress and star ratings per map
 
 ## Run history
