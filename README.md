@@ -8,6 +8,10 @@ Open `index.html` in any browser. It is one self-contained file, built for an iP
 
 ## Status
 
-First playable: one map, five defenses with three levels each, six alien types including a boss, 12 waves, credits and lives.
+Five levels with different maps (some with two alien entrances), five defenses with three upgrade levels each, six alien types including a boss, stars and saved progress.
 
 See [DESIGN.md](DESIGN.md) for the full game design.
+
+## Balance tests
+
+`node tools/sim.js [level] [runs]` plays the levels with scripted test players (needs Playwright with Chromium).

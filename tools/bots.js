@@ -1,0 +1,63 @@
+// Test players for Dustline. Runs inside the game page (needs window.dustline).
+// playLevel(level, botName, seed) plays one full game headless and returns a summary.
+(function () {
+  const D = window.dustline;
+  function rand(seed) { let s = seed || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+  // how much road a defense of this type would cover from each free tile
+  function coverage(type) {
+    const R = D.TOWERS[type].range[0], pts = [];
+    for (const r of D.ROUTES) for (let d = 0; d < r.total; d += .25) {
+      let rem = d, p = null;
+      for (const s of r.segs) { if (rem <= s.len) { p = [s.ax + (s.bx - s.ax) * rem / s.len, s.ay + (s.by - s.ay) * rem / s.len]; break; } rem -= s.len; }
+      if (p && p[0] >= 0 && p[1] >= 0 && p[0] <= D.COLS && p[1] <= D.ROWS) pts.push(p);
+    }
+    const out = [];
+    for (let y = 0; y < D.ROWS; y++) for (let x = 0; x < D.COLS; x++) {
+      if (!D.canBuild(x, y)) continue;
+      let c = 0; for (const [px, py] of pts) if ((px - x - .5) ** 2 + (py - y - .5) ** 2 <= R * R) c++;
+      out.push({ x, y, c });
+    }
+    return out.sort((a, b) => b.c - a.c);
+  }
+
+  const BOTS = {
+    // mixes all five defenses, keeps upgrading, picks the best tiles
+    planner: { seq: ['pulse', 'frost', 'pulse', 'arc', 'mortar', 'rail', 'arc', 'rail', 'mortar', 'frost', 'rail', 'arc', 'rail', 'mortar'], upgrades: true, every: .5, pick: 'best' },
+    // the "lots of level 1 turrets" style: pulse and rail only, never upgrades
+    spammer: { seq: ['pulse', 'pulse', 'rail'], upgrades: false, every: .5, pick: 'best' },
+    // slow and sloppy: acts every 6 seconds, picks a random decent tile
+    casual: { seq: ['pulse', 'frost', 'pulse', 'arc', 'rail', 'mortar', 'pulse', 'rail', 'arc', 'mortar'], upgrades: true, every: 6, pick: 'loose' }
+  };
+
+  function act(bot, rnd, state) {
+    const S = D.S, want = state.i % bot.seq.length, type = bot.seq[want];
+    const needTowers = 3 + .7 * S.wave;
+    const ups = bot.upgrades ? S.towers.filter(t => t.lv < 2).sort((a, b) => a.lv - b.lv || a.T.cost[a.lv + 1] - b.T.cost[b.lv + 1]) : [];
+    if (bot.upgrades && S.towers.length >= needTowers && ups.length) {
+      const t = ups[0]; if (S.cash >= t.T.cost[t.lv + 1]) { D.upgrade(t); return true; } return false;
+    }
+    if (S.cash < D.TOWERS[type].cost[0]) return false;
+    const tiles = coverage(type).filter(t => t.c > 0); if (!tiles.length) return false;
+    const pool = bot.pick === 'best' ? tiles.slice(0, 1) : tiles.slice(0, Math.max(1, Math.ceil(tiles.length * .4)));
+    const tile = pool[Math.floor(rnd() * pool.length)];
+    if (D.build(type, tile.x, tile.y)) { state.i++; return true; }
+    return false;
+  }
+
+  window.playLevel = function (level, botName, seed) {
+    const bot = BOTS[botName]; D.load(level); const rnd = rand(seed || 7);
+    // the game uses Math.random for small offsets; make runs repeatable
+    const mr = Math.random; Math.random = rand((seed || 7) * 31 + 1);
+    const S = D.S, state = { i: 0 }, waveLives = [];
+    D.launch(); let t = 0, next = 0, w = 1;
+    while (!S.over && t < 4000) {
+      if (t >= next) { while (act(bot, rnd, state)) {} next = t + bot.every; }
+      D.step(.02); t += .02;
+      if (S.wave !== w) { waveLives.push(S.lives); w = S.wave; }
+    }
+    Math.random = mr;
+    return { level: D.LEVELS[level].name, bot: botName, won: S.won, wave: S.wave, waves: D.WAVES.length, lives: S.lives, towers: S.towers.length, upgrades: S.ups, livesByWave: waveLives };
+  };
+  window.BOT_NAMES = Object.keys(BOTS);
+})();
