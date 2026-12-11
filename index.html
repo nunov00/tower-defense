@@ -68,6 +68,9 @@ button:disabled{opacity:.45;cursor:default}
 #stats em{color:var(--acid);font-style:normal}
 #acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
 #up{background:#173a4a;border-color:#2b7fa0;font-weight:700}
+#up:not(:disabled){background:#2a5a10;border-color:#6fbf2a;color:#f2ffe0}
+#up.nudge{animation:nudge 1s infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 4px #b6ff3b66}}
 #sell{background:#3e1a22;border-color:#7a3040}
 #x{width:44px;padding:0;flex:none}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:#120810d9;z-index:5;padding:20px}
@@ -279,11 +282,12 @@ function build(type, x, y) {
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
+let learned = false; try { learned = localStorage.getItem('dustline-upgraded') === '1'; } catch (e) {}
 const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
   if (!t || t.lv >= 2) return;
   const c = t.T.cost[t.lv + 1]; if (S.cash < c) return;
-  S.cash -= c; t.spent += c; t.lv++; S.ups++; ring(t.x, t.y, 1, t.T.color, .5); sfx('build'); refreshUI();
+  S.cash -= c; t.spent += c; t.lv++; S.ups++; learned = true; try { localStorage.setItem('dustline-upgraded', '1'); } catch (e) {} ring(t.x, t.y, 1, t.T.color, .5); sfx('build'); refreshUI();
 }
 function sell(t) {
   if (!t) return;
@@ -478,10 +482,12 @@ function drawTower(g, type, lv, ang, tm, flash) {
   // base plate
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(0, .1, .42, .34, 0, 0, 6.283); g.fill();
   const pg = g.createLinearGradient(0, -.4, 0, .4); pg.addColorStop(0, '#4a5166'); pg.addColorStop(1, '#22252f');
-  g.fillStyle = pg; g.strokeStyle = '#6b7390'; g.lineWidth = .04;
+  // level 2 gets a coloured trim, level 3 a gold crown ring
+  if (lv === 2) { g.strokeStyle = '#ffd166'; g.lineWidth = .05; g.beginPath(); g.arc(0, 0, .47, 0, 6.283); g.stroke(); }
+  g.fillStyle = pg; g.strokeStyle = lv === 0 ? '#6b7390' : lv === 1 ? c : '#ffd166'; g.lineWidth = lv ? .07 : .04;
   g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; g.lineTo(Math.cos(a) * .4, Math.sin(a) * .4); } g.closePath(); g.fill(); g.stroke();
   // level pips
-  for (let i = 0; i <= lv; i++) { g.fillStyle = c; g.beginPath(); g.arc(-.16 + i * .16, .3, .045, 0, 6.283); g.fill(); }
+  for (let i = 0; i <= lv; i++) { g.fillStyle = lv === 2 ? '#ffd166' : c; g.beginPath(); g.arc(-.16 + i * .16, .3, .045, 0, 6.283); g.fill(); }
   g.save();
   if (type === 'frost') {
     const p = .5 + .5 * Math.sin(tm * 3);
@@ -824,9 +830,11 @@ function render() {
     drawTower(ctx, t.type, t.lv, t.ang, tm, t.flash);
     ctx.restore();
     if (canUp(t)) {
-      const bob = Math.sin(tm * 5) * .04;
-      ctx.save(); ctx.translate(t.x + .3, t.y - .3 + bob); ctx.scale(1.35, 1.35); const ax = 0, ay = 0;
-      ctx.fillStyle = '#1a0d17cc'; ctx.beginPath(); ctx.arc(ax, ay, .15, 0, 6.283); ctx.fill();
+      const bob = Math.sin(tm * 5) * .04, pr = (tm * 1.2) % 1;
+      ctx.strokeStyle = `rgba(182,255,59,${.7 * (1 - pr)})`; ctx.lineWidth = .05; ctx.beginPath(); ctx.arc(t.x, t.y, .42 + pr * .18, 0, 6.283); ctx.stroke();
+      ctx.save(); ctx.translate(t.x + .32, t.y - .32 + bob); ctx.scale(1.7, 1.7); const ax = 0, ay = 0;
+      ctx.fillStyle = '#b6ff3b'; ctx.beginPath(); ctx.arc(ax, ay, .16, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#1a0d17'; ctx.beginPath(); ctx.arc(ax, ay, .13, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#b6ff3b'; ctx.beginPath(); ctx.moveTo(ax, ay - .1); ctx.lineTo(ax + .09, ay + .01); ctx.lineTo(ax + .035, ay + .01); ctx.lineTo(ax + .035, ay + .09); ctx.lineTo(ax - .035, ay + .09); ctx.lineTo(ax - .035, ay + .01); ctx.lineTo(ax - .09, ay + .01); ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }
@@ -874,6 +882,29 @@ function render() {
   ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(11, TS * .3)}px 'Chakra Petch',system-ui,sans-serif`;
   for (const x of S.texts) { ctx.globalAlpha = 1 - x.t / .9; ctx.fillStyle = '#000'; ctx.fillText(x.s, x.x * TS + 1, x.y * TS + 1); ctx.fillStyle = x.c; ctx.fillText(x.s, x.x * TS, x.y * TS); }
   ctx.globalAlpha = 1;
+  // level number badges
+  const bf = Math.max(10, Math.round(TS * .24));
+  ctx.font = `700 ${bf}px 'Chakra Petch',system-ui,sans-serif`; ctx.textBaseline = 'middle';
+  for (const t of S.towers) {
+    const bx = (t.x - .33) * TS, by = (t.y + .3) * TS, br = bf * .7;
+    ctx.fillStyle = t.lv === 2 ? '#ffd166' : '#1a0d17'; ctx.strokeStyle = t.lv === 2 ? '#7a4a05' : t.T.color; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = t.lv === 2 ? '#1a0d17' : '#fff'; ctx.fillText(t.lv + 1, bx, by + 1);
+  }
+  ctx.textBaseline = 'alphabetic';
+  // first-time pointer: shows until the player has upgraded once
+  const coach = !learned && !S.sel && !S.build && !S.over && S.towers.find(canUp);
+  if (coach) {
+    const msg = 'Tap to upgrade', fs = Math.max(13, Math.round(TS * .34));
+    ctx.font = `700 ${fs}px 'Chakra Petch',system-ui,sans-serif`;
+    const w = ctx.measureText(msg).width + fs * 1.2, h = fs * 1.9, bob = Math.sin(tm * 4) * 3;
+    let cx = coach.x * TS, top = (coach.y - .55) * TS - h - 8 + bob, below = top < 4;
+    if (below) top = (coach.y + .55) * TS + 8 + bob;
+    const lx = Math.max(4, Math.min(COLS * TS - w - 4, cx - w / 2));
+    ctx.fillStyle = '#b6ff3b'; ctx.beginPath(); ctx.roundRect(lx, top, w, h, h / 2); ctx.fill();
+    ctx.beginPath(); if (below) { ctx.moveTo(cx - 8, top); ctx.lineTo(cx + 8, top); ctx.lineTo(cx, top - 9); } else { ctx.moveTo(cx - 8, top + h); ctx.lineTo(cx + 8, top + h); ctx.lineTo(cx, top + h + 9); } ctx.fill();
+    ctx.fillStyle = '#1a0d17'; ctx.fillText(msg, lx + w / 2, top + h * .66);
+  }
   if (S.banner) {
     const B = S.banner, a = Math.min(1, B.t * 4, (2.2 - B.t) * 2.5), cx = COLS * TS / 2, cy = ROWS * TS * .42;
     ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#12081099'; ctx.fillRect(0, cy - TS * 1.1, COLS * TS, TS * (B.b ? 1.9 : 1.5));
@@ -928,6 +959,7 @@ function refreshUI(force) {
       $('stats').innerHTML = st.map(([n, a]) => `<span>${n}<b>${a[lv]}${nx ? ` <em>→ ${a[nx]}</em>` : ''}</b></span>`).join('');
       const up = $('up');
       if (nx) { up.textContent = 'Upgrade · ' + T.cost[nx]; up.disabled = S.cash < T.cost[nx]; } else { up.textContent = 'Max level'; up.disabled = true; }
+      up.classList.toggle('nudge', !learned && !!nx && S.cash >= T.cost[nx]);
       $('sell').textContent = 'Sell +' + Math.floor(t.spent * .7);
       const aim = $('aim'); aim.textContent = AIM_LABEL[t.aim]; aim.disabled = T.kind === 'aura'; if (T.kind === 'aura') aim.textContent = 'Area';
     }
@@ -1029,7 +1061,7 @@ function showOverlay(kind) {
   if (kind === 'start') {
     const b = best();
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching down the dust road toward the last colony on this moon. Hold the line for 12 waves.</p>
-      <ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick. Tap one to upgrade or sell it.</li><li>Every alien that reaches the dome costs lives.</li></ul>
+      <ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Every alien that reaches the dome costs lives.</li></ul>
       <canvas id="lineup" width="720" height="200"></canvas><button id="ovgo">Defend the colony</button>${loadRuns().length ? '<button id="runs" class="alt">Your runs</button>' : ''}${b ? `<small>Best: ${b >= WAVES.length ? 'colony saved' : 'reached wave ' + b}</small>` : ''}`;
   } else if (kind === 'again') {
     box.innerHTML = `<h2>Ready for another go?</h2><p>The aliens are regrouping at the rift.</p><button id="ovgo">Play again</button><button id="runs" class="alt">Your runs</button>`;

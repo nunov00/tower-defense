@@ -75,6 +75,7 @@ Health grows slowly in the first waves and faster later on: a wave 4 alien has a
 - Tap a defense in the dock, then tap a tile to build. Tap the same defense again to cancel.
 - Defenses you can afford light up green in the dock. The ones you cannot are greyed out, with a gold bar showing how close you are. A green arrow over a built defense means you can afford its next upgrade.
 - Tap a built defense to see its range, upgrade it, sell it, or change its aim.
+- Upgrading is easy to spot: every defense wears a level badge (1, 2 or 3), level 2 gets a coloured trim and level 3 a gold ring. A pulsing green ring and arrow mark any defense whose next upgrade you can afford. Until a player has upgraded once, a "Tap to upgrade" bubble points at an upgradable defense and the Upgrade button glows; the start screen also says it plainly.
 - Speed button cycles between normal, double and triple speed. Pause anytime.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
