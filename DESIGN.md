@@ -42,16 +42,16 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 | Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
 | Hive queen | huge | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
 
-Health grows 18% with each wave, so a wave 12 drone is far tougher than a wave 1 drone.
+Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.4x its base health, wave 8 about 2.3x and wave 12 about 3.7x. The opening is meant to be forgiving and the finale tough.
 
 ## Waves
 
 | Wave | What comes |
 |---|---|
-| 1 | Drones |
+| 1 | A few slow drones |
 | 2 | Skitter swarm, then drones |
 | 3 | Drones with the first brutes |
-| 4 | A big skitter rush |
+| 4 | A skitter rush |
 | 5 | Splitters |
 | 6 | Wraiths and brutes |
 | 7 | Huge skitter rush with splitters |
@@ -63,7 +63,8 @@ Health grows 18% with each wave, so a wave 12 drone is far tougher than a wave 1
 
 ## Economy
 
-- Start with 200 credits and 20 lives.
+- Start with 260 credits and 20 lives.
+- A supply drop arrives with every wave after the first: 15 credits plus 3 per wave reached.
 - Bounties for every kill.
 - After a wave finishes arriving, a 20 second countdown starts for the next. Launching early pays 2 credits for every second left on the clock.
 - Selling refunds 70%.
@@ -78,7 +79,7 @@ Health grows 18% with each wave, so a wave 12 drone is far tougher than a wave 1
 
 ## Look and feel
 
-Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code, each with its own silhouette and animation, so everything stays original and the game is one small file.
+Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code in a glossy cartoon style, each with its own silhouette and animation: a scuttling bug with feelers, a one-eyed floating jelly, a horned armored beetle, a translucent egg sac with babies wriggling inside, a hooded ghost that trails wisps, and a crowned, winged hive queen. Everything stays original and the game is one small file. The start screen shows the full alien lineup, and between waves the hint line says what the next wave brings.
 
 ## Later ideas
 
