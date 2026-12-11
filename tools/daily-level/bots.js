@@ -1,5 +1,5 @@
-// Computer players for Dustline. Injected into the game page; uses window.dustline.
-// Each bot plays one full game headlessly and returns a summary.
+// Weak test players for the daily level check (the strong ones are in tools/bots.js).
+// If one of these wins, a level is too easy. Injected into the game page; uses window.dustline.
 window.dustlineBots = (() => {
   const H = () => window.dustline;
   function seeded(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -24,10 +24,6 @@ window.dustlineBots = (() => {
   }
 
   const KINDS = {
-    // the person's own style: lots of level 1 Pulse and Rail, never upgrades
-    casual: { plan: ['pulse', 'pulse', 'rail'], upgrade: false, reserve: 0, sloppy: .4 },
-    // a sensible player: mixed defenses and upgrades
-    smart: { plan: ['pulse', 'pulse', 'rail', 'frost', 'mortar', 'arc', 'rail', 'pulse', 'mortar', 'rail'], upgrade: true, reserve: 0, sloppy: 0 },
     // a careless player: only Pulse, at most 8, placed carelessly, keeps half its money unspent, never upgrades
     weak: { plan: ['pulse'], upgrade: false, reserve: .5, sloppy: 1, maxTowers: 8 },
     // only spends the starting credits, then just watches
@@ -38,7 +34,8 @@ window.dustlineBots = (() => {
     const maxMinutes = opts.maxMinutes || 40, K = Object.assign({}, KINDS[kind], opts.maxTowers ? { maxTowers: opts.maxTowers } : {}), D = H(), realRandom = Math.random;
     Math.random = seeded(seed);
     try {
-      D.newGame(); const S = () => D.S; let i = 0, spentLimitBase = 0;
+      if (opts.level != null) D.load(opts.level); else D.newGame();
+      const S = () => D.S; let i = 0, spentLimitBase = 0;
       const act = () => {
         for (let guard = 0; guard < 30; guard++) {
           const s = S(), want = K.plan[i % K.plan.length];

@@ -1,5 +1,5 @@
 // Generates a candidate Dustline level from a seed. Pure data, no game code.
-// gen(seed, { cols, rows, k, theme, taken }) -> { name, theme, path, waves }
+// gen(seed, { cols, rows, k, theme, taken }) -> a LEVELS entry (see index.html LEVELS:BEGIN)
 function rng(seed) { let s = (Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ (seed >>> 13)) >>> 0 || 7; for (let i = 0; i < 4; i++) s = (s * 1664525 + 1013904223) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 
@@ -21,7 +21,7 @@ function makePath(r, cols, rows) {
     const end = Math.floor(cols / 2);
     pts.push([x + .5, rows - 1.5]);
     if (x !== end) pts.push([end + .5, rows - 1.5]);
-    pts.push([end + .5, rows - .7]);
+    pts.push([end + .5, rows - .6]);
     let len = 0; for (let i = 1; i < pts.length; i++) len += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
     if (turns >= 3 && len >= rows * 2.2) return pts;
   }
@@ -33,12 +33,22 @@ const THREAT = { drone: 1, skitter: .55, brute: 4, splitter: 3, wraith: 1.8, que
 const UNLOCK = { drone: 1, skitter: 2, brute: 3, splitter: 5, wraith: 6, queen: 10 };
 const GAP = { drone: 1.1, skitter: .45, brute: 2, splitter: 1.5, wraith: 1, queen: 12 };
 const THEMES = {
-  swarm: { skitter: 3, splitter: 2, drone: 1, brute: .5, wraith: .5, queen: .5, blurb: 'Endless swarms' },
-  armored: { brute: 3, drone: 1, skitter: 1, splitter: 1, wraith: .5, queen: 1, blurb: 'Heavy armor' },
-  phantom: { wraith: 3, drone: 1, skitter: 1, brute: 1, splitter: .5, queen: .5, blurb: 'Fading wraiths' },
-  hive: { queen: 2, skitter: 2, splitter: 1, drone: 1, brute: 1, wraith: 1, blurb: 'The hive stirs' },
-  mixed: { drone: 1, skitter: 1, brute: 1, splitter: 1, wraith: 1, queen: 1, blurb: 'A bit of everything' }
+  swarm: { skitter: 3, splitter: 2, drone: 1, brute: .5, wraith: .5, queen: .5, blurb: 'Swarms of skitters and splitters. Arc coils and mortars shine here.' },
+  armored: { brute: 3, drone: 1, skitter: 1, splitter: 1, wraith: .5, queen: 1, blurb: 'Armored brutes in force. Bring rail lances and frost.' },
+  phantom: { wraith: 3, drone: 1, skitter: 1, brute: 1, splitter: .5, queen: .5, blurb: 'Wraiths fade in and out. Frost spires and mortars still hit them.' },
+  hive: { queen: 2, skitter: 2, splitter: 1, drone: 1, brute: 1, wraith: 1, blurb: 'The hive stirs. Expect more than one queen.' },
+  mixed: { drone: 1, skitter: 1, brute: 1, splitter: 1, wraith: 1, queen: 1, blurb: 'A bit of everything. Keep a balanced defense.' }
 };
+// ground and road colours, picked per level
+const PALETTES = [
+  { ground: ['#2c1020', '#3d1a1c'], road: ['#8f5b45', '#a8705a', '#7d4a39'] },
+  { ground: ['#14202a', '#1a2c36'], road: ['#5f7c8a', '#7896a4', '#4a6370'] },
+  { ground: ['#1e2410', '#2a3214'], road: ['#7f8a4e', '#98a463', '#66703c'] },
+  { ground: ['#2a1a10', '#3a2414'], road: ['#9a6a3e', '#b4824f', '#80562f'] },
+  { ground: ['#1c0f26', '#2a1236'], road: ['#7d5a8a', '#9a74a8', '#634370'] },
+  { ground: ['#26101a', '#361624'], road: ['#9a4f6a', '#b46a84', '#7a3a52'] },
+  { ground: ['#0f2422', '#14322e'], road: ['#4e8a80', '#63a498', '#3c7068'] }
+];
 // Total threat per wave for level 1, used as the baseline curve.
 const BASE = [6, 8.4, 17, 13.7, 23, 24.6, 33.4, 50, 58, 33, 67, 80];
 
@@ -69,13 +79,14 @@ function makeWaves(r, theme, k) {
 }
 
 function gen(seed, o = {}) {
-  const cols = o.cols || 9, rows = o.rows || 14, r = rng(seed);
+  const cols = o.cols || 9, rows = o.rows || 12, r = rng(seed);
   const theme = o.theme || pick(r, Object.keys(THEMES));
   let name; const taken = new Set(o.taken || []);
   for (let i = 0; i < 100; i++) { name = pick(r, ADJ) + ' ' + pick(r, NOUN); if (!taken.has(name)) break; }
   const path = makePath(r, cols, rows);
   const waves = makeWaves(rng(seed * 31 + 7), theme, o.k || 1);
-  return { name, theme, blurb: THEMES[theme].blurb, path, waves };
+  const id = name.toLowerCase().replace(/[^a-z]+/g, '-');
+  return { id, name, blurb: THEMES[theme].blurb, cols, rows, cash: 340, lives: 20, hp: o.hp || 1.6, theme: pick(r, PALETTES), paths: [path], waves };
 }
 module.exports = { gen, THEMES };
 if (require.main === module) console.log(JSON.stringify(gen(+(process.argv[2] || 1), { k: +(process.argv[3] || 1) }), null, 1));
