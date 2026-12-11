@@ -40,9 +40,9 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 | Brute | high | slow | Armor: every hit loses 6 damage (never less than a quarter of the hit) | 14 | 2 |
 | Splitter | medium | medium-slow | Bursts into 3 skitters when it dies | 8 | 2 |
 | Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
-| Hive queen | huge (2000 base) | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
+| Hive queen | huge (1500 base) | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
 
-Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.9x and wave 12 about 2.7x. The opening is meant to be forgiving and the finale tough.
+Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.8x and wave 12 about 2.5x. The opening is meant to be forgiving and the finale tough.
 
 ## Waves
 
@@ -58,8 +58,8 @@ Health grows slowly in the first waves and faster later on: a wave 4 alien has a
 | 8 | Brutes and wraiths together |
 | 9 | Everything at once |
 | 10 | The first hive queen |
-| 11 | Heavy mixed assault |
-| 12 | Two hive queens with escorts |
+| 11 | Mixed assault: brutes, wraiths and a skitter rush |
+| 12 | A hive queen with escorts, then a second queen at the end |
 
 ## Economy
 
@@ -92,4 +92,8 @@ Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty roa
 
 ## Run history
 
-Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b3`) so data from different tunings can be told apart.
+Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b4`) so data from different tunings can be told apart.
+
+## Counter tips
+
+Between waves the hint line names what is coming and gives one tip for the toughest alien in it: rail lances for armored brutes and the queen, frost and mortars for wraiths (they still hit phased wraiths), arc coils and mortars for skitter swarms and splitters. If a player has six or more defenses and has never upgraded, the tip points out that an upgrade roughly doubles a defense's power for less than a new one.

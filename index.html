@@ -51,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
 .card.poor i{color:#ff8a8a}
 .card.ok i{color:var(--acid)}
-#hint{min-height:20px;font-size:13px;color:var(--dim);text-align:center;padding:0 4px}
+#hint{min-height:20px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center;padding:0 4px}
 #hint b{color:var(--ink)}
 #info{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px}
 #panel{display:grid;gap:6px;min-height:154px;align-content:start}
@@ -175,7 +175,7 @@ const FOES = {
   brute:    { name: 'Brute', hp: 240, spd: .75, bounty: 14, armor: 6, leak: 2, r: .42, color: '#b884ff' },
   splitter: { name: 'Splitter', hp: 130, spd: 1.0, bounty: 8, armor: 0, leak: 2, r: .36, color: '#ffb347', split: 3 },
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true },
-  queen:    { name: 'Hive queen', hp: 2000, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
+  queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
 };
 // [type, count, gap seconds, start delay seconds]
 const WAVES = [
@@ -189,12 +189,22 @@ const WAVES = [
   [['brute', 8, 1.6, 0], ['wraith', 10, .8, 2]],
   [['splitter', 10, 1.1, 0], ['drone', 15, .55, 1], ['brute', 4, 2, 6]],
   [['queen', 1, 1, 0], ['skitter', 20, .5, 3]],
-  [['brute', 12, 1.2, 0], ['wraith', 14, .7, 2], ['skitter', 30, .3, 6]],
-  [['queen', 2, 12, 0], ['brute', 8, 2, 4], ['splitter', 8, 1.6, 8], ['wraith', 12, .8, 10]]
+  [['brute', 9, 1.4, 0], ['wraith', 10, .9, 3], ['skitter', 24, .35, 8]],
+  [['queen', 1, 1, 0], ['brute', 5, 2.4, 5], ['splitter', 5, 2, 10], ['wraith', 8, 1, 16], ['queen', 1, 1, 28]]
 ];
 const START_CASH = 300, START_LIVES = 20, WAVE_GAP = 15, EARLY_BONUS = 15;
-// gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.9x, wave 12 = 2.7x
-const hpScale = w => 1 + .08 * (w - 1) + .007 * (w - 1) ** 2;
+// gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.8x, wave 12 = 2.5x
+const hpScale = w => 1 + .08 * (w - 1) + .005 * (w - 1) ** 2;
+const TIP_ORDER = ['queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
+const TIPS = {
+  drone: 'pulse turrets make short work of drones.',
+  skitter: 'skitters come in fast swarms. Arc coils and mortars hit many at once.',
+  brute: 'brutes are armored, so small hits barely hurt. Rail lances ignore armor, and frost slows them down.',
+  splitter: 'splitters burst into skitters. Put an arc coil or mortar further down the road to catch the babies.',
+  wraith: 'wraiths fade out of sight and can\'t be aimed at, but frost spires and mortar blasts still hit them.',
+  queen: 'the hive queen is huge and armored and keeps spawning skitters. Upgraded rail lances bring her down.',
+  upgrade: 'upgrading a defense roughly doubles its power and costs less than building a new one. Tap a defense with a green arrow.'
+};
 const AIMS = ['first', 'strong', 'last'];
 const AIM_LABEL = { first: 'Aim: first', strong: 'Aim: strong', last: 'Aim: last' };
 
@@ -926,7 +936,11 @@ function refreshUI(force) {
   if (t) h.textContent = '';
   else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
   else if (S.wave === 0 && !S.towers.length) h.textContent = 'Pick a defense, then tap a tile beside the road.';
-  else if (!spawning() && S.wave < WAVES.length && !S.over) h.textContent = 'Next wave: ' + WAVES[S.wave].map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ');
+  else if (!spawning() && S.wave < WAVES.length && !S.over) {
+    const nx = WAVES[S.wave], types = nx.map(g => g[0]);
+    const tip = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? TIPS.upgrade : TIPS[TIP_ORDER.find(t => types.includes(t))];
+    h.innerHTML = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : '');
+  }
   else h.textContent = S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : 'Lit-up defenses are ones you can afford.';
   $('pausetag').classList.toggle('on', S.paused);
   $('spd').textContent = S.speed + 'x';
@@ -974,7 +988,7 @@ addEventListener('keydown', ev => {
 });
 
 /* ---------- Run history (kept on this device) ---------- */
-const BALANCE = 'b3', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
+const BALANCE = 'b4', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
 function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function snapshot(result) {
   const alive = {}; for (const t of S.towers) { const k = t.type + ' L' + (t.lv + 1); alive[k] = (alive[k] || 0) + 1; }
