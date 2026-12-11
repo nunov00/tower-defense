@@ -80,6 +80,15 @@ button:disabled{opacity:.45;cursor:default}
 #ov li{margin:4px 0}
 #ov button{width:100%;font-size:18px;font-weight:700;background:linear-gradient(#3d7a1a,#2a5a10);border-color:#6fbf2a;min-height:52px}
 #lineup{width:100%;height:auto;display:block;margin:0 0 12px}
+#ov button.alt{background:var(--panel2);border-color:var(--line);font-size:16px;min-height:44px;margin-top:8px}
+#ov .row{display:flex;gap:8px}#ov .row button{margin-top:0;font-size:16px;min-height:44px}
+#ov .row #bk{background:var(--panel2);border-color:var(--line)}
+#ov .box{max-height:calc(100dvh - 40px);overflow:auto}
+#ov .note{font-size:13px}
+.runs{max-height:46vh;overflow:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:10px}
+.runs table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.runs th{position:sticky;top:0;background:var(--panel2);color:var(--dim);font-weight:600;padding:6px}
+.runs td{padding:6px;border-top:1px solid var(--line)}
 #ov small{display:block;margin-top:10px;color:var(--dim)}
 #pausetag{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;font-size:28px;font-weight:700;letter-spacing:.1em;color:#fff;text-shadow:0 2px 12px #000}
 #pausetag.on{display:grid}
@@ -209,7 +218,8 @@ function sfx(k) {
 /* ---------- State ---------- */
 let S;
 function newGame() {
-  S = { cash: START_CASH, lives: START_LIVES, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, shake: 0, hurtFlash: 0 };
+  S = { cash: START_CASH, lives: START_LIVES, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
+  S.started = null;
   refreshUI(true);
 }
 const spawning = () => S.spawners.length > 0;
@@ -224,7 +234,7 @@ function launch() {
   if (S.wave > 0) { const inc = 15 + 3 * S.wave; S.cash += inc; addText(BASE[0], BASE[1] - 1.5, '+' + inc + ' supply drop', '#b6ff3b'); }
   S.wave++;
   for (const [type, count, gap, delay] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave });
-  S.timer = null; audioOn();
+  S.timer = null; audioOn(); saveCurrent();
   banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : '');
   refreshUI();
 }
@@ -255,7 +265,7 @@ function build(type, x, y) {
   const T = TOWERS[type]; if (!canBuild(x, y) || S.cash < T.cost[0]) return null;
   S.cash -= T.cost[0];
   const t = { type, T, lv: 0, x: x + .5, y: y + .5, gx: x, gy: y, cd: 0, ang: -Math.PI / 2, spent: T.cost[0], aim: type === 'rail' ? 'strong' : 'first', flash: 0, born: S.t };
-  S.towers.push(t); S.grid.set(x + ',' + y, t);
+  S.towers.push(t); S.grid.set(x + ',' + y, t); S.built[type] = (S.built[type] || 0) + 1;
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
@@ -263,11 +273,11 @@ const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
   if (!t || t.lv >= 2) return;
   const c = t.T.cost[t.lv + 1]; if (S.cash < c) return;
-  S.cash -= c; t.spent += c; t.lv++; ring(t.x, t.y, 1, t.T.color, .5); sfx('build'); refreshUI();
+  S.cash -= c; t.spent += c; t.lv++; S.ups++; ring(t.x, t.y, 1, t.T.color, .5); sfx('build'); refreshUI();
 }
 function sell(t) {
   if (!t) return;
-  const v = Math.floor(t.spent * .7); S.cash += v;
+  const v = Math.floor(t.spent * .7); S.cash += v; S.sold++;
   S.towers = S.towers.filter(o => o !== t); S.grid.delete(t.gx + ',' + t.gy);
   addText(t.x, t.y, '+' + v, '#ffd166'); burst(t.x, t.y, '#aaaaaa', 10);
   S.sel = null; refreshUI();
@@ -304,7 +314,7 @@ function step(dt) {
   if (was && !spawning()) refreshUI();
   // the next wave only starts counting down once the road is clear, so waves never pile up
   if (!spawning() && S.foes.length === 0 && S.wave > 0 && S.wave < WAVES.length && S.timer == null && !S.over) {
-    S.timer = WAVE_GAP; banner('Wave ' + S.wave + ' cleared', (WAVES.length - S.wave) + ' to go'); refreshUI();
+    S.timer = WAVE_GAP; saveCurrent(); banner('Wave ' + S.wave + ' cleared', (WAVES.length - S.wave) + ' to go'); refreshUI();
   }
   if (S.timer != null) { S.timer -= dt; if (S.timer <= 0) launch(); }
 
@@ -320,7 +330,7 @@ function step(dt) {
     const na = a + Math.PI / 2; e.x = x + Math.cos(na) * e.off; e.y = y + Math.sin(na) * e.off; e.a = a;
     if (Math.abs(Math.cos(a)) > .5) e.face = Math.cos(a) > 0 ? 1 : -1;
     if (e.d >= TOTAL) {
-      e.dead = true; S.lives = Math.max(0, S.lives - e.D.leak); S.hurtFlash = .5; S.shake = .25; sfx('leak');
+      e.dead = true; S.lives = Math.max(0, S.lives - e.D.leak); S.leaks[e.type] = (S.leaks[e.type] || 0) + e.D.leak; S.hurtFlash = .5; S.shake = .25; sfx('leak');
       ring(BASE[0], BASE[1], 1.2, '#ff4d6d', .5);
       if (S.lives <= 0 && !S.over) { S.over = true; setTimeout(() => showOverlay('lose'), 900); }
     }
@@ -963,6 +973,41 @@ addEventListener('keydown', ev => {
   refreshUI();
 });
 
+/* ---------- Run history (kept on this device) ---------- */
+const BALANCE = 'b3', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
+function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function snapshot(result) {
+  const alive = {}; for (const t of S.towers) { const k = t.type + ' L' + (t.lv + 1); alive[k] = (alive[k] || 0) + 1; }
+  const worst = Object.entries(S.leaks).sort((a, b) => b[1] - a[1])[0];
+  return { when: S.started, balance: BALANCE, result, wave: S.wave, lives: S.lives, kills: S.kills, minutes: +(S.t / 60).toFixed(1), cashLeft: S.cash, built: S.built, upgrades: S.ups, sold: S.sold, finalDefenses: alive, livesLostTo: S.leaks, lostMostTo: worst ? FOES[worst[0]].name : null };
+}
+function loadRuns() { try { return JSON.parse(localStorage.getItem(RUNS_KEY)) || []; } catch (e) { return []; } }
+function pushRun(r) { try { const a = loadRuns(); a.push(r); localStorage.setItem(RUNS_KEY, JSON.stringify(a.slice(-200))); localStorage.removeItem(CUR_KEY); } catch (e) {} }
+function saveCurrent() { if (!S.started) S.started = stamp(); try { localStorage.setItem(CUR_KEY, JSON.stringify(snapshot('quit'))); } catch (e) {} }
+addEventListener('visibilitychange', () => { if (document.hidden && S && S.wave > 0 && !S.over) saveCurrent(); });
+// a run that was still going when the page closed counts as a quit
+try { const c = JSON.parse(localStorage.getItem(CUR_KEY)); if (c) pushRun(c); } catch (e) {}
+
+function showRuns(back) {
+  const runs = loadRuns(), box = $('ovbox');
+  const wins = runs.filter(r => r.result === 'win').length;
+  const avg = runs.length ? (runs.reduce((a, r) => a + r.wave, 0) / runs.length).toFixed(1) : 0;
+  const lab = { win: 'Won', lose: 'Lost', quit: 'Left' };
+  const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const rows = runs.slice().reverse().slice(0, 30).map(r => `<tr><td>${esc(r.when || '')}</td><td>${lab[r.result] || ''}</td><td>${r.wave}</td><td>${r.lives}</td><td>${esc(r.lostMostTo || '-')}</td></tr>`).join('');
+  box.innerHTML = `<h2>Your runs</h2>
+    <p>${runs.length ? `${runs.length} attempt${runs.length > 1 ? 's' : ''}, ${wins} won, average wave reached ${avg}.` : 'No runs recorded yet. Finish a game and it shows up here.'}</p>
+    ${runs.length ? `<div class="runs"><table><thead><tr><th>Started</th><th>Result</th><th>Wave</th><th>Lives</th><th>Most lives lost to</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <p class="note">Saved only in this browser on this device.</p>
+    <div class="row">${runs.length ? '<button id="cp">Copy all runs</button>' : ''}<button id="bk">Back</button></div><small id="cpmsg"></small>`;
+  $('bk').onclick = back;
+  if ($('cp')) $('cp').onclick = async () => {
+    const txt = JSON.stringify(loadRuns(), null, 1);
+    try { await navigator.clipboard.writeText(txt); $('cpmsg').textContent = 'Copied. Paste it into the chat to share it.'; }
+    catch (e) { $('cpmsg').innerHTML = 'Copy was blocked. Select the text below and copy it.<textarea readonly rows="5" style="width:100%;margin-top:6px;font-size:12px">' + esc(txt) + '</textarea>'; }
+  };
+}
+
 function best() { try { return +localStorage.getItem('dustline-best') || 0; } catch (e) { return 0; } }
 function saveBest(w) { try { if (w > best()) localStorage.setItem('dustline-best', w); } catch (e) {} }
 function showOverlay(kind) {
@@ -971,15 +1016,18 @@ function showOverlay(kind) {
     const b = best();
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching down the dust road toward the last colony on this moon. Hold the line for 12 waves.</p>
       <ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick. Tap one to upgrade or sell it.</li><li>Every alien that reaches the dome costs lives.</li></ul>
-      <canvas id="lineup" width="720" height="200"></canvas><button id="ovgo">Defend the colony</button>${b ? `<small>Best: ${b >= WAVES.length ? 'colony saved' : 'reached wave ' + b}</small>` : ''}`;
+      <canvas id="lineup" width="720" height="200"></canvas><button id="ovgo">Defend the colony</button>${loadRuns().length ? '<button id="runs" class="alt">Your runs</button>' : ''}${b ? `<small>Best: ${b >= WAVES.length ? 'colony saved' : 'reached wave ' + b}</small>` : ''}`;
+  } else if (kind === 'again') {
+    box.innerHTML = `<h2>Ready for another go?</h2><p>The aliens are regrouping at the rift.</p><button id="ovgo">Play again</button><button id="runs" class="alt">Your runs</button>`;
   } else if (kind === 'lose') {
-    saveBest(S.wave);
-    box.innerHTML = `<h2>The colony fell</h2><p>You held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button>`;
+    saveBest(S.wave); pushRun(snapshot('lose'));
+    box.innerHTML = `<h2>The colony fell</h2><p>You held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="runs" class="alt">Your runs</button>`;
   } else {
-    saveBest(WAVES.length);
-    box.innerHTML = `<h2>Colony saved</h2><p>All ${WAVES.length} waves beaten with ${S.lives} of ${START_LIVES} lives left and ${S.kills} aliens destroyed.</p><button id="ovgo">Play again</button>`;
+    saveBest(WAVES.length); pushRun(snapshot('win'));
+    box.innerHTML = `<h2>Colony saved</h2><p>All ${WAVES.length} waves beaten with ${S.lives} of ${START_LIVES} lives left and ${S.kills} aliens destroyed.</p><button id="ovgo">Play again</button><button id="runs" class="alt">Your runs</button>`;
   }
   $('ov').hidden = false;
+  if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'start' ? 'start' : 'again'));
   $('ovgo').onclick = () => { audioOn(); $('ov').hidden = true; if (kind !== 'start') newGame(); };
 }
 

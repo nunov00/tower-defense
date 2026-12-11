@@ -89,3 +89,7 @@ Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty roa
 - A sixth defense that boosts its neighbours
 - Flying aliens that ignore the road
 - Saved progress and star ratings per map
+
+## Run history
+
+Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b3`) so data from different tunings can be told apart.
