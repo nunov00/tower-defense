@@ -1,0 +1,88 @@
+# Dustline: game design
+
+An original tower defense game. Aliens pour out of a rift and march down a dusty road toward the last human colony on a rust-red moon. You build defenses beside the road. Each defense has its own range, power and special trick. Survive every wave and the colony lives.
+
+Plays in the browser, built first for an iPhone held upright, and works just as well with a mouse on desktop.
+
+## Core loop
+
+1. Credits in hand, tap a defense in the dock, then tap an empty tile beside the road to build it.
+2. Launch a wave. Aliens spawn at the rift and follow the fixed road to the colony dome.
+3. Defenses fire automatically. Every alien destroyed pays a bounty.
+4. Any alien that reaches the dome costs lives. Hit zero and the colony falls.
+5. Spend bounties on more defenses or upgrades. Call the next wave early for bonus credits.
+6. Clear all 12 waves to win.
+
+## The map: Rust Flats
+
+A 9 by 14 tile board in portrait. The road enters at the top left, zig-zags across the board four times, and ends at the dome at the bottom. The long switchbacks leave two-tile strips between lanes, so a well placed defense can cover two lanes at once. Every tile that is not road can hold one defense.
+
+## Defenses
+
+Each defense has three levels. Upgrades raise damage and range. Selling refunds 70% of everything spent on it.
+
+| Defense | Cost (L1 / up to L2 / up to L3) | Role | Special |
+|---|---|---|---|
+| Pulse turret | 50 / 45 / 85 | Cheap all-rounder | Fast single shots |
+| Frost spire | 70 / 60 / 100 | Support | Pulses a chill that hits and slows everything around it (35% / 45% / 55%) |
+| Arc coil | 120 / 100 / 150 | Crowd control | Lightning that jumps between 3 / 4 / 6 aliens, weaker on each hop |
+| Nova mortar | 130 / 110 / 170 | Area damage | Slow arcing shells that blast groups; fast aliens can dodge them |
+| Rail lance | 150 / 120 / 190 | Heavy hitter | Very long range, huge hits that ignore armor |
+
+Each attacking defense can be set to aim at the **first** alien on the road, the **strongest**, or the **last**.
+
+## Aliens
+
+| Alien | Health | Speed | Trait | Bounty | Lives lost |
+|---|---|---|---|---|---|
+| Skitter | very low | very fast | Comes in swarms | 3 | 1 |
+| Drone | low | medium | The basic walker | 5 | 1 |
+| Brute | high | slow | Armor: every hit loses 6 damage (never less than a quarter of the hit) | 14 | 2 |
+| Splitter | medium | medium-slow | Bursts into 3 skitters when it dies | 8 | 2 |
+| Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
+| Hive queen | huge | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
+
+Health grows 18% with each wave, so a wave 12 drone is far tougher than a wave 1 drone.
+
+## Waves
+
+| Wave | What comes |
+|---|---|
+| 1 | Drones |
+| 2 | Skitter swarm, then drones |
+| 3 | Drones with the first brutes |
+| 4 | A big skitter rush |
+| 5 | Splitters |
+| 6 | Wraiths and brutes |
+| 7 | Huge skitter rush with splitters |
+| 8 | Brutes and wraiths together |
+| 9 | Everything at once |
+| 10 | The first hive queen |
+| 11 | Heavy mixed assault |
+| 12 | Two hive queens with escorts |
+
+## Economy
+
+- Start with 200 credits and 20 lives.
+- Bounties for every kill.
+- After a wave finishes arriving, a 20 second countdown starts for the next. Launching early pays 2 credits for every second left on the clock.
+- Selling refunds 70%.
+
+## Controls
+
+- Tap a defense in the dock, then tap a tile to build. Tap the same defense again to cancel.
+- Tap a built defense to see its range, upgrade it, sell it, or change its aim.
+- Speed button cycles between normal, double and triple speed. Pause anytime.
+- Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
+
+## Look and feel
+
+Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty road, a swirling green rift at the top and a glowing glass dome at the bottom. Defenses are cool steel with coloured cores (cyan, ice blue, yellow, orange, pink). Aliens are drawn in code, each with its own silhouette and animation, so everything stays original and the game is one small file.
+
+## Later ideas
+
+- More maps, including ones with two entrances
+- Endless mode after wave 12, and a best-score board
+- A sixth defense that boosts its neighbours
+- Flying aliens that ignore the road
+- Saved progress and star ratings per map
