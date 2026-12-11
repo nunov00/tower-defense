@@ -15,7 +15,7 @@ Plays in the browser, built first for an iPhone held upright, and works just as 
 
 ## Levels
 
-Five levels, unlocked one after another. Each has its own map, colours and waves, and every level opens gently: its extra toughness phases in over the first six waves. Finishing a level earns 1 to 3 stars (3 stars for keeping at least 90% of lives, 2 for at least half). Progress is saved in the browser.
+Seven campaign levels, unlocked one after another (daily levels are added after them). Each has its own map, colours and waves, and every level opens gently: its extra toughness phases in over the first six waves. Finishing a level earns 1 to 3 stars (3 stars for keeping at least 90% of lives, 2 for at least half). Progress is saved in the browser.
 
 | # | Level | Map | Waves | Start credits | Extra toughness |
 |---|---|---|---|---|---|
@@ -24,6 +24,8 @@ Five levels, unlocked one after another. Each has its own map, colours and waves
 | 3 | Twin Canyons | Two rifts whose roads meet halfway | 13 | 340 | 1.6x |
 | 4 | Ember Narrows | Short road, aliens arrive fast | 14 | 380 | 2.0x |
 | 5 | Hive Gate | Aliens enter from both sides at once | 15 | 400 | 1.5x |
+| 6 | Dust Sea | Big 13x18 plain with one very long road; made for zooming | 14 | 360 | 1.5x |
+| 7 | Shattered Basin | Big 14x18 basin, two long roads that meet near the dome | 15 | 420 | 1.5x |
 
 The toughness numbers are not comparable across levels on their own, because map shape matters a lot: the spiral lets towers hit the road many times, so it needs tougher aliens to stay a step up from level 1.
 
@@ -97,6 +99,7 @@ Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 a
 - Defenses you can afford light up green in the dock. The ones you cannot are greyed out, with a gold bar showing how close you are. A green arrow over a built defense means you can afford its next upgrade.
 - Tap a built defense to see its range, upgrade it, sell it, or change its aim.
 - Upgrading is easy to spot: every defense wears a level badge (1, 2 or 3), level 2 gets a coloured trim and level 3 a gold ring. A pulsing green ring and arrow mark any defense whose next upgrade you can afford. Until a player has upgraded once, a "Tap to upgrade" bubble points at an upgradable defense and the Upgrade button glows; the start screen also says it plainly.
+- Zoom and move: pinch with two fingers to zoom in (up to about 64 px per tile) and drag with one or two fingers to move the map. A drag only starts after the finger moves 10 px, so taps still build and upgrade (taps act when the finger lifts). Double-tap empty ground or press "Zoom out" to go back to the whole board. A mouse wheel zooms on desktop. While zoomed in, glowing arrows on the edge of the view point at aliens that are off screen. Each new map starts zoomed out.
 - Speed button cycles between normal, double and triple speed. Pause anytime.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
