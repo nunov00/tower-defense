@@ -71,6 +71,7 @@ Health grows 18% with each wave, so a wave 12 drone is far tougher than a wave 1
 ## Controls
 
 - Tap a defense in the dock, then tap a tile to build. Tap the same defense again to cancel.
+- Defenses you can afford light up green in the dock. The ones you cannot are greyed out, with a gold bar showing how close you are. A green arrow over a built defense means you can afford its next upgrade.
 - Tap a built defense to see its range, upgrade it, sell it, or change its aim.
 - Speed button cycles between normal, double and triple speed. Pause anytime.
 - Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.

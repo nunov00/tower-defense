@@ -33,12 +33,22 @@ button:disabled{opacity:.45;cursor:default}
 #wave{width:100%;font-weight:700;font-size:16px;background:linear-gradient(#3d7a1a,#2a5a10);border-color:#6fbf2a;color:#f2ffe0}
 #wave.wait{background:var(--panel2);border-color:var(--line);color:var(--dim)}
 #shop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.card{display:grid;justify-items:center;gap:0;padding:6px 2px 4px;height:auto;border-radius:12px;background:var(--panel)}
+.card{position:relative;overflow:hidden;display:grid;justify-items:center;gap:0;padding:6px 2px 8px;height:auto;border-radius:12px;background:var(--panel);transition:border-color .2s,box-shadow .2s,background .2s}
+.card.ok{border-color:#6fbf2a;background:#24301a;box-shadow:0 0 14px #b6ff3b2e inset}
+.card.poor canvas{filter:grayscale(1);opacity:.4}
+.card.poor b{opacity:.6}
+.card s{position:absolute;left:0;bottom:0;height:4px;background:#ffd166aa;text-decoration:none;transition:width .2s}
+.card.ok s{display:none}
+.card.ready{animation:pop .7s}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.1);box-shadow:0 0 20px #b6ff3b}100%{transform:scale(1)}}
+.stat.gain{animation:gain .5s}
+@keyframes gain{40%{border-color:var(--gold);box-shadow:0 0 12px #ffd16688}}
 .card canvas{width:38px;height:38px}
 .card b{font-size:12px;font-weight:600;color:var(--dim);line-height:1.1}
 .card i{font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
-.card.poor i{color:#a56b6b}
+.card.poor i{color:#ff8a8a}
+.card.ok i{color:var(--acid)}
 #hint{min-height:20px;font-size:13px;color:var(--dim);text-align:center;padding:0 4px}
 #hint b{color:var(--ink)}
 #info{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px}
@@ -85,7 +95,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="app">
   <div id="top">
     <div class="stat" title="Lives"><svg viewBox="0 0 16 16"><path d="M8 1.5 14 4v4.2c0 3.2-2.6 5.6-6 6.6-3.4-1-6-3.4-6-6.6V4z" fill="#ff4d6d"/></svg><span id="lives">20</span></div>
-    <div class="stat" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
+    <div class="stat" id="cashbox" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
     <div class="stat" title="Wave"><small>Wave</small><span id="wv">0/12</span></div>
     <div class="sp"></div>
     <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
@@ -240,6 +250,7 @@ function build(type, x, y) {
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
+const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
   if (!t || t.lv >= 2) return;
   const c = t.T.cost[t.lv + 1]; if (S.cash < c) return;
@@ -589,6 +600,12 @@ function render() {
     const b = Math.min(1, (S.t - t.born) * 5 + .3); ctx.scale(b, b);
     drawTower(ctx, t.type, t.lv, t.ang, tm, t.flash);
     ctx.restore();
+    if (canUp(t)) {
+      const bob = Math.sin(tm * 5) * .04;
+      ctx.save(); ctx.translate(t.x + .3, t.y - .3 + bob); ctx.scale(1.35, 1.35); const ax = 0, ay = 0;
+      ctx.fillStyle = '#1a0d17cc'; ctx.beginPath(); ctx.arc(ax, ay, .15, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#b6ff3b'; ctx.beginPath(); ctx.moveTo(ax, ay - .1); ctx.lineTo(ax + .09, ay + .01); ctx.lineTo(ax + .035, ay + .01); ctx.lineTo(ax + .035, ay + .09); ctx.lineTo(ax - .035, ay + .09); ctx.lineTo(ax - .035, ay + .01); ctx.lineTo(ax - .09, ay + .01); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
   }
   // foes sorted by y for depth
   const fs = S.foes.slice().sort((a, b) => a.y - b.y);
@@ -640,14 +657,21 @@ function render() {
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
 const shop = $('shop');
-shop.innerHTML = ORDER.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i></button>`).join('');
+shop.innerHTML = ORDER.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i><s></s></button>`).join('');
 function icon(c, type, lv) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width * .95, 0, 0, c.height * .95, c.width / 2, c.height * .52); drawTower(g, type, lv, -Math.PI / 4, 0, 0); }
 for (const b of shop.children) icon(b.querySelector('canvas'), b.dataset.k, 0);
 
-let lastKey = '';
+let lastKey = '', prevCash = -1;
 function refreshUI(force) {
   $('lives').textContent = S.lives; $('cash').textContent = S.cash; $('wv').textContent = S.wave + '/' + WAVES.length;
-  for (const b of shop.children) { const k = b.dataset.k; b.classList.toggle('on', S.build === k); b.classList.toggle('poor', S.cash < TOWERS[k].cost[0]); }
+  if (S.cash > prevCash && prevCash >= 0) { const cb = $('cashbox'); cb.classList.remove('gain'); void cb.offsetWidth; cb.classList.add('gain'); }
+  for (const b of shop.children) {
+    const k = b.dataset.k, c = TOWERS[k].cost[0], ok = S.cash >= c;
+    if (ok && b.classList.contains('poor') && prevCash >= 0) { b.classList.remove('ready'); void b.offsetWidth; b.classList.add('ready'); }
+    b.classList.toggle('on', S.build === k); b.classList.toggle('poor', !ok); b.classList.toggle('ok', ok);
+    b.querySelector('s').style.width = Math.min(100, S.cash / c * 100) + '%';
+  }
+  prevCash = S.cash;
   const wb = $('wave');
   if (S.over) { wb.textContent = S.won ? 'Colony saved' : 'Colony lost'; wb.disabled = true; wb.className = 'wait'; }
   else if (S.wave >= WAVES.length) { wb.textContent = 'Final wave'; wb.disabled = true; wb.className = 'wait'; }
@@ -678,9 +702,9 @@ function refreshUI(force) {
   }
   const h = $('hint');
   if (t) h.textContent = '';
-  else if (S.build) h.innerHTML = `<b>${TOWERS[S.build].name}</b>: ${TOWERS[S.build].desc} Tap an empty tile to build.`;
+  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
   else if (S.wave === 0 && !S.towers.length) h.textContent = 'Pick a defense, then tap a tile beside the road.';
-  else h.textContent = 'Tap a defense to upgrade or sell it.';
+  else h.textContent = S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : 'Lit-up defenses are ones you can afford.';
   $('pausetag').classList.toggle('on', S.paused);
   $('spd').textContent = S.speed + 'x';
   $('sndw').style.display = muted ? 'none' : '';
