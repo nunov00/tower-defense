@@ -52,6 +52,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes gain{40%{border-color:var(--gold);box-shadow:0 0 12px #ffd16688}}
 .card canvas{width:32px;height:32px}
 .card b{font-size:12px;font-weight:600;color:var(--dim);line-height:1.1}
+.card .air{position:absolute;top:3px;right:5px;font-size:11px;text-decoration:none;color:#9fc4ff;line-height:1}
 .card i{font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
 .card.poor i{color:#ff8a8a}
@@ -207,10 +208,10 @@ const LEVELS = [
       [['splitter', 5, 1.9, 0], ['drone', 8, 1, 4]],
       [['wraith', 7, 1.1, 0], ['brute', 3, 2.5, 4]],
       [['skitter', 28, .28, 0], ['splitter', 6, 1.3, 2]],
-      [['brute', 8, 1.6, 0], ['wraith', 10, .8, 2]],
+      [['brute', 8, 1.6, 0], ['wraith', 10, .8, 2], ['skyray', 3, 1.6, 8]],
       [['splitter', 10, 1.1, 0], ['drone', 15, .55, 1], ['brute', 4, 2, 6]],
       [['queen', 1, 1, 0], ['skitter', 20, .5, 3]],
-      [['brute', 9, 1.4, 0], ['wraith', 10, .9, 3], ['skitter', 24, .35, 8]],
+      [['brute', 9, 1.4, 0], ['wraith', 10, .9, 3], ['skitter', 24, .35, 8], ['skyray', 5, 1.3, 12]],
       [['queen', 1, 1, 0], ['brute', 5, 2.4, 5], ['splitter', 5, 2, 10], ['wraith', 8, 1, 16], ['queen', 1, 1, 28]]
     ]
   },
@@ -225,12 +226,12 @@ const LEVELS = [
       [['drone', 10, 1, 0], ['brute', 3, 2.6, 5]],
       [['skitter', 18, .45, 0], ['splitter', 3, 2, 6]],
       [['wraith', 6, 1.2, 0], ['drone', 10, .8, 3]],
-      [['brute', 5, 2, 0], ['splitter', 5, 1.6, 4]],
+      [['brute', 5, 2, 0], ['splitter', 5, 1.6, 4], ['skyray', 4, 1.5, 6]],
       [['skitter', 30, .25, 0], ['wraith', 8, .9, 4]],
       [['brute', 8, 1.5, 0], ['splitter', 8, 1.2, 3]],
-      [['wraith', 14, .7, 0], ['brute', 5, 2, 5]],
+      [['wraith', 14, .7, 0], ['brute', 5, 2, 5], ['skyray', 5, 1.3, 8]],
       [['queen', 1, 1, 0], ['drone', 18, .5, 2], ['skitter', 20, .4, 8]],
-      [['brute', 10, 1.3, 0], ['splitter', 10, 1, 3], ['wraith', 10, .8, 8]],
+      [['brute', 10, 1.3, 0], ['splitter', 10, 1, 3], ['wraith', 10, .8, 8], ['skyray', 6, 1.3, 12]],
       [['queen', 1, 1, 0], ['brute', 6, 2, 4], ['wraith', 10, .9, 10], ['queen', 1, 1, 24], ['skitter', 30, .3, 30]]
     ]
   },
@@ -247,14 +248,14 @@ const LEVELS = [
       [['skitter', 14, .6, 0]],
       [['drone', 10, .9, 0], ['brute', 2, 3, 5]],
       [['splitter', 6, 1.5, 0], ['skitter', 12, .5, 4]],
-      [['wraith', 8, 1, 0], ['brute', 3, 2.5, 4]],
+      [['wraith', 8, 1, 0], ['brute', 3, 2.5, 4], ['skyray', 4, 1.5, 6]],
       [['skitter', 30, .3, 0], ['drone', 10, .7, 3]],
       [['brute', 8, 1.6, 0], ['wraith', 8, .9, 3]],
-      [['splitter', 12, 1, 0], ['drone', 14, .6, 2]],
+      [['splitter', 12, 1, 0], ['drone', 14, .6, 2], ['skyray', 6, 1.2, 6]],
       [['queen', 1, 1, 0, 0], ['skitter', 24, .4, 3]],
       [['brute', 12, 1.2, 0], ['wraith', 12, .8, 4]],
       [['splitter', 12, 1, 0], ['brute', 8, 1.5, 4], ['skitter', 30, .3, 8]],
-      [['wraith', 20, .6, 0], ['brute', 10, 1.3, 5]],
+      [['wraith', 20, .6, 0], ['brute', 10, 1.3, 5], ['skyray', 7, 1.2, 8]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 6, 1], ['brute', 10, 1.6, 6], ['splitter', 10, 1.2, 10], ['wraith', 12, .8, 14]]
     ]
   },
@@ -269,14 +270,14 @@ const LEVELS = [
       [['drone', 12, .8, 0], ['brute', 3, 2.4, 5]],
       [['splitter', 6, 1.4, 0], ['wraith', 4, 1.2, 5]],
       [['skitter', 30, .3, 0]],
-      [['brute', 6, 1.8, 0], ['drone', 12, .6, 3]],
+      [['brute', 6, 1.8, 0], ['drone', 12, .6, 3], ['skyray', 4, 1.5, 6]],
       [['wraith', 12, .8, 0], ['splitter', 6, 1.3, 4]],
       [['brute', 10, 1.4, 0], ['skitter', 24, .35, 5]],
-      [['queen', 1, 1, 0], ['drone', 20, .5, 3]],
+      [['queen', 1, 1, 0], ['drone', 20, .5, 3], ['skyray', 5, 1.4, 8]],
       [['splitter', 14, .9, 0], ['wraith', 12, .7, 4]],
       [['brute', 14, 1.1, 0], ['skitter', 30, .3, 6]],
       [['queen', 1, 1, 0], ['wraith', 16, .6, 3], ['queen', 1, 1, 18]],
-      [['brute', 14, 1, 0], ['splitter', 12, .9, 4], ['wraith', 14, .6, 8]],
+      [['brute', 14, 1, 0], ['splitter', 12, .9, 4], ['wraith', 14, .6, 8], ['skyray', 6, 1.3, 10]],
       [['queen', 2, 10, 0], ['brute', 12, 1.2, 3], ['skitter', 40, .25, 8], ['wraith', 14, .7, 14]]
     ]
   },
@@ -293,15 +294,15 @@ const LEVELS = [
       [['skitter', 18, .5, 0]],
       [['drone', 12, .8, 0], ['brute', 4, 2.2, 5]],
       [['splitter', 8, 1.3, 0], ['skitter', 14, .45, 4]],
-      [['wraith', 10, .9, 0], ['brute', 4, 2.2, 4]],
+      [['wraith', 10, .9, 0], ['brute', 4, 2.2, 4], ['skyray', 4, 1.4, 6]],
       [['skitter', 36, .25, 0], ['drone', 12, .6, 3]],
       [['brute', 10, 1.4, 0], ['wraith', 10, .8, 3]],
-      [['splitter', 14, .9, 0], ['drone', 16, .5, 2]],
+      [['splitter', 14, .9, 0], ['drone', 16, .5, 2], ['skyray', 8, 1, 6]],
       [['queen', 1, 1, 0, 0], ['skitter', 30, .35, 3]],
       [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4]],
       [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8]],
-      [['queen', 1, 1, 0, 1], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8]],
-      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8]],
+      [['queen', 1, 1, 0, 1], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8], ['skyray', 7, 1.2, 10]],
+      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 0, 1], ['skitter', 40, .25, 6], ['brute', 12, 1.2, 10]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 8, 1], ['brute', 14, 1.2, 4], ['splitter', 12, 1, 10], ['wraith', 18, .6, 14], ['queen', 1, 1, 26, 0]]
     ]
@@ -330,7 +331,7 @@ const LEVELS = [
 /* LEVELS:END */
 
 /* ---------- Board (set by loadLevel) ---------- */
-let LEVEL = 0, LV, COLS, ROWS, PATHS, ROUTES, ROAD, BASE, WAVES;
+let LEVEL = 0, LV, COLS, ROWS, PATHS, ROUTES, ROAD, BASE, WAVES, SKY, HAS_FLY;
 function buildRoute(pts) {
   const segs = []; let total = 0;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -339,8 +340,8 @@ function buildRoute(pts) {
   }
   return { pts, segs, total };
 }
-function posAt(d, pi) {
-  const R = ROUTES[pi || 0]; d = Math.max(0, Math.min(R.total, d));
+function posAt(d, pi, sky) {
+  const R = (sky ? SKY : ROUTES)[pi || 0]; d = Math.max(0, Math.min(R.total, d));
   for (const s of R.segs) if (d <= s.s + s.len) { const f = (d - s.s) / s.len; return [s.ax + (s.bx - s.ax) * f, s.ay + (s.by - s.ay) * f, s.ang]; }
   const s = R.segs[R.segs.length - 1]; return [s.bx, s.by, s.ang];
 }
@@ -353,16 +354,25 @@ function loadLevel(i) {
     for (let k = 0; k <= n; k++) { const x = Math.floor(s.ax + (s.bx - s.ax) * k / n), y = Math.floor(s.ay + (s.by - s.ay) * k / n); if (x >= 0 && y >= 0 && x < COLS && y < ROWS) ROAD.add(x + ',' + y); }
   }
   const last = PATHS[0][PATHS[0].length - 1]; BASE = [last[0], last[1]];
+  // flyers skip the road: each rift gets a gently curved sky route straight to the dome
+  SKY = PATHS.map((P, i) => {
+    const [sx, sy] = P[0], [ex, ey] = BASE, dx = ex - sx, dy = ey - sy, L = Math.hypot(dx, dy) || 1, side = i % 2 ? -1 : 1;
+    const cx = Math.max(.5, Math.min(COLS - .5, (sx + ex) / 2 - dy / L * L * .2 * side)), cy = Math.max(.5, Math.min(ROWS - .5, (sy + ey) / 2 + dx / L * L * .2 * side));
+    const pts = []; for (let k = 0; k <= 16; k++) { const f = k / 16, u = 1 - f; pts.push([u * u * sx + 2 * u * f * cx + f * f * ex, u * u * sy + 2 * u * f * cy + f * f * ey]); }
+    return buildRoute(pts);
+  });
+  HAS_FLY = WAVES.some(w => w.some(g => FOES_FLY.has(g[0])));
 }
+const FOES_FLY = new Set(['skyray']);
 loadLevel(0);
 
 /* ---------- Content ---------- */
 const TOWERS = {
-  pulse:  { name: 'Pulse turret', short: 'Pulse', desc: 'Fast single shots. Cheap and reliable.', color: '#5fe1ff', cost: [50, 45, 85], dmg: [10, 17, 28], range: [2.3, 2.5, 2.8], rate: [.42, .36, .3], kind: 'bullet' },
-  frost:  { name: 'Frost spire', short: 'Frost', desc: 'Pulses a chill that hits and slows everything nearby.', color: '#9fd0ff', cost: [70, 60, 100], dmg: [4, 7, 11], range: [1.7, 1.9, 2.1], rate: [.6, .55, .5], slow: [.35, .45, .55], kind: 'aura' },
-  arc:    { name: 'Arc coil', short: 'Arc', desc: 'Lightning that jumps between aliens.', color: '#ffe066', cost: [120, 100, 150], dmg: [20, 32, 50], range: [2.2, 2.4, 2.6], rate: [1.1, 1, .85], chain: [3, 4, 6], kind: 'chain' },
-  mortar: { name: 'Nova mortar', short: 'Mortar', desc: 'Lobs shells that blast whole groups.', color: '#ff8a4c', cost: [130, 110, 170], dmg: [30, 50, 80], range: [3, 3.3, 3.6], rate: [1.7, 1.55, 1.35], splash: [.95, 1.1, 1.25], kind: 'shell' },
-  rail:   { name: 'Rail lance', short: 'Rail', desc: 'Huge long-range hits that ignore armor.', color: '#ff5fa8', cost: [150, 120, 190], dmg: [70, 125, 210], range: [3.9, 4.4, 4.9], rate: [1.9, 1.7, 1.5], pierce: true, kind: 'beam' }
+  pulse:  { name: 'Pulse turret', short: 'Pulse', desc: 'Fast single shots. Cheap and reliable.', color: '#5fe1ff', cost: [50, 45, 85], dmg: [10, 17, 28], range: [2.3, 2.5, 2.8], rate: [.42, .36, .3], kind: 'bullet', air: true },
+  frost:  { name: 'Frost spire', short: 'Frost', desc: 'Pulses a chill that hits and slows everything nearby.', color: '#9fd0ff', cost: [70, 60, 100], dmg: [4, 7, 11], range: [1.7, 1.9, 2.1], rate: [.6, .55, .5], slow: [.35, .45, .55], kind: 'aura', air: false },
+  arc:    { name: 'Arc coil', short: 'Arc', desc: 'Lightning that jumps between aliens.', color: '#ffe066', cost: [120, 100, 150], dmg: [20, 32, 50], range: [2.2, 2.4, 2.6], rate: [1.1, 1, .85], chain: [3, 4, 6], kind: 'chain', air: true },
+  mortar: { name: 'Nova mortar', short: 'Mortar', desc: 'Lobs shells that blast whole groups.', color: '#ff8a4c', cost: [130, 110, 170], dmg: [30, 50, 80], range: [3, 3.3, 3.6], rate: [1.7, 1.55, 1.35], splash: [.95, 1.1, 1.25], kind: 'shell', air: false },
+  rail:   { name: 'Rail lance', short: 'Rail', desc: 'Huge long-range hits that ignore armor.', color: '#ff5fa8', cost: [150, 120, 190], dmg: [70, 125, 210], range: [3.9, 4.4, 4.9], rate: [1.9, 1.7, 1.5], pierce: true, kind: 'beam', air: true }
 };
 const ORDER = ['pulse', 'frost', 'arc', 'mortar', 'rail'];
 const FOES = {
@@ -371,19 +381,21 @@ const FOES = {
   brute:    { name: 'Brute', hp: 240, spd: .75, bounty: 14, armor: 6, leak: 2, r: .42, color: '#b884ff' },
   splitter: { name: 'Splitter', hp: 130, spd: 1.0, bounty: 8, armor: 0, leak: 2, r: .36, color: '#ffb347', split: 3 },
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true, tilt: .5 },
+  skyray:   { name: 'Skyray', hp: 40, spd: .8, bounty: 6, armor: 0, leak: 1, r: .34, color: '#8f9bff', fly: true },
   queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
 };
 const WAVE_GAP = 15, EARLY_BONUS = 15;
 // gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.8x, wave 12 = 2.5x
 // a level's extra toughness (LV.hp) phases in over its first 6 waves, so every level opens gently
 const hpScale = w => (1 + .08 * (w - 1) + .005 * (w - 1) ** 2) * (1 + (LV.hp - 1) * Math.min(1, (w - 1) / 6));
-const TIP_ORDER = ['queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
+const TIP_ORDER = ['skyray', 'queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
 const TIPS = {
   drone: 'pulse turrets make short work of drones.',
   skitter: 'skitters come in fast swarms. Arc coils and mortars hit many at once.',
   brute: 'brutes are armored, so small hits barely hurt. Rail lances ignore armor, and frost slows them down.',
   splitter: 'splitters burst into skitters. Put an arc coil or mortar further down the road to catch the babies.',
   wraith: 'wraiths fade out of sight and can\'t be aimed at, but frost spires and mortar blasts still hit them.',
+  skyray: 'skyrays fly over the road on the dotted sky route. Only pulse turrets, arc coils and rail lances can hit them (the ✈ badge). Frost and mortars can\'t.',
   queen: 'the hive queen is huge and armored and keeps spawning skitters. Upgraded rail lances bring her down.',
   upgrade: 'upgrading a defense roughly doubles its power and costs less than building a new one. Tap a defense with a green arrow.'
 };
@@ -497,14 +509,14 @@ function launch() {
   S.wave++;
   for (const [type, count, gap, delay, path] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave, path, n: S.spawners.length });
   S.timer = null; audioOn(); saveCurrent(); sfx(WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'queen' : 'wave');
-  banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : '');
+  banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : WAVES[S.wave - 1].some(g => FOES_FLY.has(g[0])) ? 'Flyers incoming: they skip the road' : '');
   refreshUI();
 }
 
 function makeFoe(type, w, d, pi) {
   const D = FOES[type], sc = hpScale(w); pi = pi || 0;
-  const [x, y, a] = posAt(d, pi);
-  return { type, D, pi, hp: D.hp * sc, max: D.hp * sc, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: false, st: D.spawn || 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
+  const [x, y, a] = posAt(d, pi, D.fly);
+  return { type, D, pi, fly: !!D.fly, hp: D.hp * sc, max: D.hp * sc, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: false, st: D.spawn || 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
 }
 
 function hurt(e, dmg, pierce) {
@@ -558,7 +570,7 @@ function ring(x, y, r, c, life) { S.fx.push({ k: 'r', x, y, r, c, t: 0, life });
 function pickTarget(t, range) {
   let best = null, bv = -Infinity;
   for (const e of S.foes) {
-    if (e.dead || e.phased || e.d < 0) continue;
+    if (e.dead || e.phased || e.d < 0 || (e.fly && !t.T.air)) continue;
     const dx = e.x - t.x, dy = e.y - t.y; if (dx * dx + dy * dy > range * range) continue;
     const v = t.aim === 'first' ? e.d : t.aim === 'last' ? -e.d : e.hp;
     if (v > bv) { bv = v; best = e; }
@@ -591,7 +603,7 @@ function step(dt) {
     e.d += foeSpeed(e) * dt;
     if (e.D.phase) { e.pt += dt; e.phased = (e.pt % 3.4) > 2.4; }
     if (e.D.spawn) { e.st -= dt; if (e.st <= 0 && e.d > .5) { e.st = e.D.spawn; S.foes.push(makeFoe('skitter', e.w, e.d - .3, e.pi)); } }
-    const [x, y, a] = posAt(e.d, e.pi);
+    const [x, y, a] = posAt(e.d, e.pi, e.fly);
     const na = a + Math.PI / 2; e.x = x + Math.cos(na) * e.off; e.y = y + Math.sin(na) * e.off; e.a = a;
     // face left or right, then tilt the body toward the actual direction of travel (turns down/up on vertical stretches)
     if (Math.abs(Math.cos(a)) > .5) e.face = Math.cos(a) > 0 ? 1 : -1;
@@ -600,7 +612,7 @@ function step(dt) {
     if (e.face === -1) tr = -tr;
     let dr = tr - (e.rot || 0); while (dr > Math.PI) dr -= 6.283; while (dr < -Math.PI) dr += 6.283;
     e.rot = (e.rot || 0) + dr * Math.min(1, dt * 9);
-    if (e.d >= ROUTES[e.pi].total) {
+    if (e.d >= (e.fly ? SKY : ROUTES)[e.pi].total) {
       e.dead = true; S.lives = Math.max(0, S.lives - e.D.leak); S.leaks[e.type] = (S.leaks[e.type] || 0) + e.D.leak; S.hurtFlash = .5; S.shake = .25; sfx('leak');
       ring(BASE[0], BASE[1], 1.2, '#ff4d6d', .5);
       if (S.lives <= 0 && !S.over) { S.over = true; sfx('lose'); setTimeout(() => showOverlay('lose'), 900); }
@@ -615,7 +627,7 @@ function step(dt) {
       if (t.cd <= 0) {
         let any = false;
         for (const e of S.foes) {
-          if (e.dead) continue;
+          if (e.dead || e.fly) continue;
           const dx = e.x - t.x, dy = e.y - t.y; if (dx * dx + dy * dy > R * R) continue;
           any = true; e.slowA = e.slowT > 0 ? Math.max(e.slowA, T.slow[lv]) : T.slow[lv]; e.slowT = 1.1; hurt(e, T.dmg[lv]);
         }
@@ -662,7 +674,7 @@ function step(dt) {
       if (Math.random() < .5) { const f = s.t / s.dur; S.fx.push({ k: 'smoke', x: s.sx + (s.tx - s.sx) * f, y: s.sy + (s.ty - s.sy) * f - Math.sin(f * Math.PI) * 1.2, t: 0, life: .5 }); }
       if (s.t >= s.dur) {
         s.done = true;
-        for (const e of S.foes) if (!e.dead && (e.x - s.tx) ** 2 + (e.y - s.ty) ** 2 <= s.rad * s.rad) hurt(e, s.dmg);
+        for (const e of S.foes) if (!e.dead && !e.fly && (e.x - s.tx) ** 2 + (e.y - s.ty) ** 2 <= s.rad * s.rad) hurt(e, s.dmg);
         ring(s.tx, s.ty, s.rad, s.c, .35); burst(s.tx, s.ty, s.c, 14); S.shake = Math.max(S.shake, .08); sfx('boom');
       }
     }
@@ -821,6 +833,21 @@ function glowEye(g, x, y, r, c) {
 function leg(g, x, y, kx, ky, fx, fy, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke(); }
 
 const ART = {
+  skyray(g, s, k, hit) {
+    // a gliding manta-like flyer seen from above: dark body, glowing wing edges, whip tail, gold eyes
+    const f = .65 + .35 * Math.sin(k * 7), c = '#8f9bff';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-s * .5, 0); g.quadraticCurveTo(-s * .95, Math.sin(k * 5) * s * .25, -s * 1.35, Math.sin(k * 5 + 1) * s * .12); glow(g, c, s * .06);
+    for (const d of [-1, 1]) {
+      const wg = g.createLinearGradient(0, 0, 0, d * s * 1.2 * f); wg.addColorStop(0, hit ? '#ffffff' : '#2a3170'); wg.addColorStop(1, '#0b1030');
+      g.fillStyle = wg;
+      g.beginPath(); g.moveTo(s * .45, d * s * .1); g.quadraticCurveTo(s * .2, d * s * 1.15 * f, -s * .25, d * s * 1.25 * f);
+      g.quadraticCurveTo(-s * .2, d * s * .5 * f, -s * .55, d * s * .08); g.closePath(); g.fill(); glow(g, c, s * .05);
+      g.beginPath(); g.moveTo(s * .2, d * s * .2); g.quadraticCurveTo(0, d * s * .7 * f, -s * .2, d * s * 1.05 * f); g.strokeStyle = c + '66'; g.lineWidth = s * .03; g.stroke();
+    }
+    g.beginPath(); g.ellipse(0, 0, s * .62, s * .26, 0, 0, 6.283); g.fillStyle = hit ? '#ffffff' : '#141a48'; g.fill(); glow(g, '#c8d0ff', s * .045);
+    glowEye(g, s * .42, -s * .1, s * .06, '#ffd23a'); glowEye(g, s * .42, s * .1, s * .06, '#ffd23a');
+  },
   skitter(g, s, k, hit) {
     const run = k * 26, bob = -Math.abs(Math.sin(run)) * s * .12;
     // far legs
@@ -1024,8 +1051,9 @@ const ART = {
 function drawFoe(g, e, tm) {
   const D = e.D, r = D.r, k = e.seed + tm;
   g.save(); g.translate(e.x, e.y);
-  // ground shadow
-  g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, r * .75, r * 1.05, r * .3, 0, 0, 6.283); g.fill();
+  // ground shadow (flyers cast a soft one further below)
+  if (e.fly) { g.fillStyle = '#00000038'; g.beginPath(); g.ellipse(0, r * 1.5, r * .9, r * .26, 0, 0, 6.283); g.fill(); }
+  else { g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, r * .75, r * 1.05, r * .3, 0, 0, 6.283); g.fill(); }
   if (e.phased) g.globalAlpha = .22 + Math.sin(tm * 30) * .06;
   else if (e.type === 'wraith') g.globalAlpha = .92;
   g.scale(e.face || 1, 1); g.rotate(e.rot || 0);
@@ -1046,6 +1074,20 @@ function drawFoe(g, e, tm) {
   }
 }
 
+function drawSky(g, tm) {
+  // the flyers' route: a faint dotted line with drifting chevrons
+  g.save(); g.globalCompositeOperation = 'lighter'; g.setLineDash([.12, .18]); g.lineCap = 'round';
+  for (const R of SKY) { g.beginPath(); R.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.globalAlpha = .45; glow(g, '#8f9bff', .035); g.globalAlpha = 1; }
+  g.setLineDash([]); g.strokeStyle = '#8f9bffaa'; g.lineWidth = .06;
+  for (let i = 0; i < SKY.length; i++) {
+    const R = SKY[i];
+    for (let d = (tm * .8) % 2.2; d < R.total - .6; d += 2.2) {
+      const [x, y, a] = posAt(d, i, true); g.save(); g.translate(x, y); g.rotate(a);
+      g.beginPath(); g.moveTo(-.1, -.14); g.lineTo(.06, 0); g.lineTo(-.1, .14); g.stroke(); g.restore();
+    }
+  }
+  g.restore();
+}
 function drawRift(g, tm, P) {
   const x = Math.max(.3, Math.min(COLS - .3, P[0][0])), y = Math.max(.25, Math.min(ROWS - .3, P[0][1])), c = NEON.rift;
   g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter';
@@ -1092,6 +1134,7 @@ function render() {
   ctx.fillStyle = '#ffffff';
   for (let i = 0; i < 16; i++) { const x = ((i * 2.37 + tm * (.08 + i % 3 * .04)) % (COLS + 1)) - .5, y = ((i * 1.91 + Math.sin(tm * .3 + i) * .6) % ROWS + ROWS) % ROWS; ctx.globalAlpha = .08 + .06 * Math.sin(tm + i); ctx.beginPath(); ctx.arc(x, y, .03 + i % 3 * .012, 0, 6.283); ctx.fill(); }
   ctx.globalAlpha = 1;
+  if (HAS_FLY) drawSky(ctx, tm);
   for (const P of PATHS) drawRift(ctx, tm, P);
   drawBase(ctx, tm);
 
@@ -1137,7 +1180,7 @@ function render() {
   }
   ctx.globalCompositeOperation = 'source-over';
   // foes sorted by y for depth
-  const fs = S.foes.slice().sort((a, b) => a.y - b.y);
+  const fs = S.foes.slice().sort((a, b) => (a.fly - b.fly) || a.y - b.y);
   for (const e of fs) drawFoe(ctx, e, tm);
   if (S.build && hover && canBuild(hover[0], hover[1])) {
     ctx.save(); ctx.globalAlpha = .6; ctx.translate(hover[0] + .5, hover[1] + .5); drawTower(ctx, S.build, 0, -Math.PI / 2, tm, 0); ctx.restore();
@@ -1220,7 +1263,7 @@ function render() {
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
 const shop = $('shop');
-shop.innerHTML = ORDER.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i><s></s></button>`).join('');
+shop.innerHTML = ORDER.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i>${TOWERS[k].air ? '<u class="air" title="Hits flyers">✈</u>' : ''}<s></s></button>`).join('');
 function icon(c, type, lv) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width * .95, 0, 0, c.height * .95, c.width / 2, c.height * .52); drawTower(g, type, lv, -Math.PI / 4, 0, 0); }
 for (const b of shop.children) icon(b.querySelector('canvas'), b.dataset.k, 0);
 
@@ -1257,6 +1300,7 @@ function refreshUI(force) {
       if (T.slow) st.push(['Slow', T.slow.map(v => Math.round(v * 100) + '%')]);
       if (T.chain) st.push(['Jumps', T.chain]);
       if (T.splash) st.push(['Blast', T.splash]);
+      st.push(['Flyers', T.air ? ['Yes', 'Yes', 'Yes'] : ['No', 'No', 'No']]);
       $('stats').style.gridTemplateColumns = `repeat(${st.length},minmax(0,1fr))`;
       $('stats').innerHTML = st.map(([n, a]) => `<span>${n}<b>${a[lv]}${nx ? ` <em>→ ${a[nx]}</em>` : ''}</b></span>`).join('');
       const up = $('up');
@@ -1268,7 +1312,7 @@ function refreshUI(force) {
   }
   const h = $('hint');
   if (t) h.textContent = '';
-  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
+  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
   else if (S.wave === 0 && !S.towers.length) h.textContent = 'Pick a defense, then tap a tile beside the road.';
   else if (!spawning() && S.wave < WAVES.length && !S.over) {
     const nx = WAVES[S.wave], types = nx.map(g => g[0]);
@@ -1447,7 +1491,7 @@ function drawLineup(tm) {
     g.setTransform(sc, 0, 0, sc, w * i + w / 2, 95);
     g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, D.r * .75, D.r * 1.05, D.r * .3, 0, 0, 6.283); g.fill();
     ART[k](g, D.r, tm + i, false);
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#b99aa6'; g.font = "600 22px 'Chakra Petch',system-ui,sans-serif"; g.textAlign = 'center';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#b99aa6'; g.font = `600 ${Math.min(22, Math.floor(w / 5.6))}px 'Chakra Petch',system-ui,sans-serif`; g.textAlign = 'center';
     g.fillText(D.name, w * i + w / 2, 188);
   });
 }
@@ -1476,7 +1520,7 @@ requestAnimationFrame(frame);
 window.dustline = {
   saveGame, resumeGame,
   get S() { return S; }, get WAVES() { return WAVES; }, get ROAD() { return ROAD; }, get COLS() { return COLS; }, get ROWS() { return ROWS; },
-  get ROUTES() { return ROUTES; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
+  get ROUTES() { return ROUTES; }, get SKY() { return SKY; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
   load(i) { loadLevel(i); newGame(); resize(); }, canBuild, step, build, launch, upgrade, sell, newGame
 };
 }

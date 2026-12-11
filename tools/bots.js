@@ -7,7 +7,9 @@
   // how much road a defense of this type would cover from each free tile
   function coverage(type) {
     const R = D.TOWERS[type].range[0], pts = [];
-    for (const r of D.ROUTES) for (let d = 0; d < r.total; d += .25) {
+    // defenses that hit flyers also count the sky route on levels that have flyers
+    const flies = D.TOWERS[type].air && D.SKY && D.WAVES.some(w => w.some(g => D.FOES[g[0]].fly));
+    for (const r of flies ? D.ROUTES.concat(D.SKY) : D.ROUTES) for (let d = 0; d < r.total; d += D.SKY.includes(r) ? .5 : .25) {
       let rem = d, p = null;
       for (const s of r.segs) { if (rem <= s.len) { p = [s.ax + (s.bx - s.ax) * rem / s.len, s.ay + (s.by - s.ay) * rem / s.len]; break; } rem -= s.len; }
       if (p && p[0] >= 0 && p[1] >= 0 && p[0] <= D.COLS && p[1] <= D.ROWS) pts.push(p);
