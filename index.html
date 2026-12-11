@@ -855,49 +855,139 @@ function orb(g, x, y, r, c, hot) {
   g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 2.6, 0, 6.283); g.fill();
   g.fillStyle = hot ? '#fff' : mixHex(c, '#ffffff', .7); g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
 }
-function drawTower(g, type, lv, ang, tm, flash) {
-  const T = TOWERS[type], c = T.color, rim = lv === 2 ? NEON.gold : c, hot = flash > 0;
-  g.lineJoin = 'round'; g.lineCap = 'round';
-  // plate: level 1 a thin rim, level 2 a bright rim, level 3 a gold rim and an outer halo ring
-  if (lv === 2) { g.beginPath(); g.arc(0, 0, .47, 0, 6.283); glow(g, NEON.gold, .025); }
-  g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; g.lineTo(Math.cos(a) * .4, Math.sin(a) * .4); } g.closePath();
-  g.fillStyle = NEON.deck; g.fill(); glow(g, rim, lv ? .045 : .03);
-  g.strokeStyle = c + '30'; g.lineWidth = .02; g.beginPath(); g.arc(0, 0, .29, 0, 6.283); g.stroke();
-  // level pips
-  for (let i = 0; i <= lv; i++) { g.fillStyle = lv === 2 ? NEON.gold : c; g.fillRect(-.19 + i * .14, .29, .1, .04); }
-  g.save();
-  if (type === 'frost') {
-    const p = .5 + .5 * Math.sin(tm * 3), h = .36 + lv * .03;
-    g.beginPath(); g.moveTo(0, -h); g.lineTo(.15, -.05); g.lineTo(0, .12); g.lineTo(-.15, -.05); g.closePath();
-    g.fillStyle = c + (p > .5 ? '55' : '33'); g.fill(); glow(g, c, .03);
-    g.beginPath(); g.moveTo(0, -h); g.lineTo(0, .12); g.strokeStyle = '#ffffffaa'; g.lineWidth = .015; g.stroke();
-    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * .2, -.14); g.lineTo(d * .28, 0); g.lineTo(d * .17, .06); g.closePath(); g.fillStyle = c + '33'; g.fill(); glow(g, c, .02); }
-    orb(g, 0, -.05, .045 + p * .015, c, hot);
-  } else if (type === 'arc') {
-    for (let i = 0; i < 3 + lv; i++) { g.beginPath(); g.ellipse(0, .05 - i * .09, .2 - i * .025, .07, 0, 0, 6.283); g.strokeStyle = i % 2 ? c + '88' : c + 'cc'; g.lineWidth = .03; g.stroke(); }
-    orb(g, 0, -.26 - lv * .04, hot ? .12 : .09, c, hot);
-  } else {
-    g.rotate(ang); if (hot) g.translate(-flash * .6, 0);
-    if (type === 'pulse') {
-      const L = .32 + lv * .03;
-      for (const y of [-.12, .04]) { g.beginPath(); g.rect(.05, y, L, .08); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .02); }
-      g.beginPath(); g.arc(0, 0, .21, 0, 6.283); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .03);
-      orb(g, 0, 0, .07, c, hot);
-      if (hot) { orb(g, .42, -.08, .05, c, true); orb(g, .42, .08, .05, c, true); }
-    } else if (type === 'mortar') {
-      g.beginPath(); g.arc(0, 0, .25, 0, 6.283); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .03);
-      g.beginPath(); g.rect(-.02, -.13 - lv * .015, .3, .26 + lv * .03); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .025);
-      g.beginPath(); g.arc(.28, 0, .1 + lv * .015, 0, 6.283); g.fillStyle = '#000'; g.fill(); glow(g, c, .02);
-      orb(g, -.09, 0, .06, c, hot);
-      if (hot) orb(g, .34, 0, .1, '#ffb070', true);
-    } else if (type === 'rail') {
-      const L = .45 + lv * .05;
-      g.beginPath(); g.moveTo(-.2, -.17); g.lineTo(.12, -.12); g.lineTo(.12, .12); g.lineTo(-.2, .17); g.closePath(); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .025);
-      for (const y of [-.1, .05]) { g.beginPath(); g.rect(.05, y, L, .05); g.fillStyle = NEON.deck; g.fill(); glow(g, c, .018); }
-      g.beginPath(); g.moveTo(.1, 0); g.lineTo(.08 + L - .04, 0); glow(g, hot ? '#ffffff' : c, .03);
-      g.beginPath(); g.moveTo(.1, 0); g.lineTo(.08 + L - .04, 0); g.strokeStyle = '#ffffffcc'; g.lineWidth = .012; g.stroke();
-      orb(g, -.09, 0, .05, c, hot);
+// One fixed plate and one independently rotating hologram per type and level.
+// 100 drawing units per tile. Leave space on all sides for the glow and lance.
+// At most 30 canvases (4.22 MiB of RGBA), independent of zoom and wave size.
+const towerArt = new Map();
+function makeTowerArt(type, lv) {
+  const c = TOWERS[type].color, rim = lv === 2 ? NEON.gold : c;
+  const ice = mixHex(c, '#ffffff', .72), dark = '#060c20';
+  function layer() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 192;
+    const g = canvas.getContext('2d');
+    g.setTransform(1.28, 0, 0, 1.28, 96, 96);
+    g.lineJoin = g.lineCap = 'round';
+    return g;
+  }
+  let g = layer();
+  const plate = g.canvas;
+  function ramp(y, h, ...colours) {
+    const q = g.createLinearGradient(0, y, 0, y + h);
+    colours.forEach((v, i) => q.addColorStop(i / (colours.length - 1), v));
+    return q;
+  }
+  function finish(fill, edge, width) {
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (edge) { g.strokeStyle = edge; g.lineWidth = width; g.stroke(); }
+  }
+  function facet(points, ...style) {
+    g.beginPath();
+    for (let i = 0; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
+    g.closePath(); finish(...style);
+  }
+  function disc(x, y, r, ...style) {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); finish(...style);
+  }
+  function strip(x, y, w, h, fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
+  const metal = ramp(-20, 40, ice, mixHex(c, dark, .48), dark, '#233253', dark);
+  // Projector well, bevel, inset light tracks and charge indicators.
+  const oct = [-16,-38, 16,-38, 38,-16, 38,16, 16,38, -16,38, -38,16, -38,-16];
+  g.shadowColor = rim; g.shadowBlur = 13;
+  facet(oct, dark, rim, 2);
+  g.shadowBlur = 0;
+  facet(oct, ramp(-38, 76, mixHex(rim, dark, .25), '#223253', dark, '#27304a'), rim, 1.6);
+  g.save(); g.scale(.89, .89); facet(oct, dark, '#020715', 2); g.restore();
+  disc(0, 0, 31, shade(g, 0, 0, 32, mixHex(c, dark, .53), dark), c + '66', 1);
+  for (let i = 0; i < 4; i++) {
+    g.save(); g.rotate(i * Math.PI / 2);
+    g.beginPath(); g.arc(0, 0, 36, -.28, .28); glow(g, rim, lv ? 3 : 1.6);
+    if (lv === 2) {
+      g.beginPath(); g.arc(0, 0, 46, .12, 1.45); glow(g, rim, 1.8);
     }
+    g.rotate(Math.PI / 4);
+    for (let j = -1; j <= 1; j++) strip(34, j * 4 - 1, 5, 2, j === 0 ? ice : c + '88');
+    g.restore();
+  }
+  for (let i = 0; i <= lv; i++) strip((i - lv / 2) * 8 - 2.5, 28, 5, 3, rim);
+
+  g = layer();
+  if (type === 'frost') {
+    // Three translucent cut crystals, lit from the centre.
+    for (const d of [-1, 1, 0]) {
+      g.save(); g.translate(d * 18, d ? 5 : 0); g.rotate(d * .4);
+      if (d) g.scale(.5, .56);
+      const top = -36 - lv * 3;
+      facet([0,top, 15,-4, 0,17, -15,-4], ramp(top, 54, '#ffffff', '#61bcff', '#3342bb'), ice, 1.8);
+      facet([0,top, 15,-4, 0,17, 5,-6], '#213888bb');
+      facet([0,top, -5,-6, -15,-4], '#f1ffffcc');
+      facet([-15,-4, -5,-6, 0,17], '#3452be');
+      facet([0,top, 5,-6, 0,17, -5,-6], '#ddffffaa');
+      g.restore();
+    }
+    orb(g, 0, -5, 5, c, false);
+  } else if (type === 'arc') {
+    const top = -23 - lv * 4;
+    strip(-5, top, 10, 38, metal);
+    strip(-1.5, top, 3, 36, ice);
+    for (let i = 0; i < 3 + lv; i++) {
+      const y = 12 - i * 7;
+      g.beginPath(); g.ellipse(0, y, 22 - i * 2.6, 6, 0, 0, Math.PI * 2);
+      finish('#44260088', dark, 5);
+      finish(null, ramp(y - 6, 12, '#d57424', c, '#fffbd2'), 2.8);
+    }
+    disc(0, top, 10, shade(g, 0, top, 10, '#ffffff', '#ff921b'), ice, 1.5);
+    orb(g, 0, top, 6, c, false);
+  } else if (type === 'pulse') {
+    const L = 37 + lv * 3;
+    for (const y of [-9, 9]) {
+      strip(8, y - 5, L - 8, 10, ramp(y - 5, 10, ice, '#133954', dark));
+      strip(14, y - 1, L - 14, 2, c);
+      strip(L - 5, y - 5, 4, 10, ice);
+    }
+    disc(0, 0, 22, metal, c, 2);
+    disc(0, 0, 16, dark, '#050814', 2);
+    disc(0, 0, 12, '#14558a', c, 2);
+    orb(g, 0, 0, 7, c, true);
+  } else if (type === 'mortar') {
+    disc(-2, 0, 25, metal, c, 2);
+    const r = 13 + lv * 1.5;
+    facet([-7,-r, 27,-r, 27,r, -7,r], ramp(-r, 2*r, ice, '#a04016', dark, '#893921'), c, 2);
+    for (let i = 0; i < 3; i++) strip(i * 5, -r, 2, r * 2, dark);
+    disc(28, 0, r, metal, ice, 1.5);
+    disc(28, 0, r - 4, dark, c, 2);
+    orb(g, -14, 0, 5, c, true);
+  } else if (type === 'rail') {
+    const L = 50 + lv * 5;
+    facet([-24,-19, 13,-12, 13,12, -24,19, -18,0], metal, c, 2);
+    for (const d of [-1, 1]) {
+      facet([4,d*5, L,d*5, L-6,d*10, 4,d*13], '#70205d', c, 1.6);
+      for (let i = 0; i < 3; i++) strip(9 + 6*i, d*9 - 3, 3, 6, ice);
+    }
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); glow(g, c, 3);
+    strip(0, -1, L, 2, ice);
+    disc(-8, 0, 11, dark, c, 2);
+    orb(g, -8, 0, 6, c, true);
+  }
+  return { plate, head: g.canvas };
+}
+function drawTower(g, type, lv, ang, tm, flash) {
+  const key = type + lv, c = TOWERS[type].color;
+  if (!towerArt.has(key)) towerArt.set(key, makeTowerArt(type, lv));
+  const { plate, head } = towerArt.get(key);
+  g.drawImage(plate, -.75, -.75, 1.5, 1.5);
+  g.save();
+  if (type !== 'frost' && type !== 'arc') {
+    g.rotate(ang);
+    if (flash > 0) g.translate(-flash * .6, 0);
+  }
+  g.drawImage(head, -.75, -.75, 1.5, 1.5);
+  if (type === 'frost') orb(g, 0, -.05, .05 + .01 * Math.sin(tm * 3), c, flash > 0);
+  else if (flash > 0) {
+    if (type === 'arc') orb(g, 0, -.23 - lv * .04, .12, c, true);
+    if (type === 'pulse') for (const y of [-.09, .09]) orb(g, .37 + lv * .03, y, .05, c, true);
+    if (type === 'mortar') orb(g, .32, 0, .1, '#ffb070', true);
+    if (type === 'rail') orb(g, .5 + lv * .05, 0, .06, c, true);
   }
   g.restore();
 }
