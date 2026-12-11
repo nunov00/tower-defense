@@ -63,7 +63,7 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 
 Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.8x and wave 12 about 2.5x. The opening is meant to be forgiving and the finale tough.
 
-Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 and wave 11) and from mid waves on in the other maps. The sky route is a gentle curve from each rift to the dome, drawn as a faint dotted line with drifting chevrons on maps that have flyers, so players can plan air cover along it. The wave banner says "Flyers incoming" the first time a wave brings them.
+Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 and wave 11) and from mid waves on in the other maps. The sky route is a gentle curve from each rift to the dome, drawn as a faint dotted line with drifting chevrons on maps that have flyers, so players can plan air cover along it. The wave banner says "Flyers incoming" when a wave brings them.
 
 ## Waves
 
