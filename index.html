@@ -35,7 +35,7 @@ button:disabled{opacity:.45;cursor:default}
 #top button{width:44px;padding:0;display:grid;place-items:center;font-weight:700}
 #top button svg{width:18px;height:18px}
 #stage{grid-area:stage;position:relative;display:grid;place-items:center;padding:4px 6px}
-#zoomr{position:absolute;right:14px;bottom:12px;z-index:3;height:30px;padding:0 12px;font-size:13px;border-radius:15px;background:#070c1ccc;color:#27d8ff;border:1px solid #27d8ff88}
+#zoomr{position:absolute;right:14px;top:12px;z-index:3;height:30px;padding:0 12px;font-size:13px;border-radius:15px;background:#070c1ccc;color:#27d8ff;border:1px solid #27d8ff88}
 #cv{display:block;touch-action:none;border-radius:14px;box-shadow:0 0 0 1px #5a3344,0 18px 50px #0009}
 #dock{grid-area:dock;padding:2px 8px 8px;display:grid;gap:6px}
 #wave{width:100%;font-weight:700;font-size:16px;background:linear-gradient(#3d7a1a,#2a5a10);border-color:#6fbf2a;color:#f2ffe0}
@@ -58,8 +58,9 @@ button:disabled{opacity:.45;cursor:default}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
 .card.poor i{color:#ff8a8a}
 .card.ok i{color:var(--acid)}
-#hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;pointer-events:none;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
-#hint:empty{display:none}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;cursor:pointer;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
+#hint[hidden],#hint:empty{display:none}
+#hint i{font-style:normal;margin-left:8px;padding:0 2px;color:var(--ink);opacity:.7;font-size:12px}
 #hint b{color:var(--ink)}
 #info{display:none;position:absolute;left:12px;right:12px;bottom:10px;z-index:3;background:#26141ff2;border:1px solid var(--line);border-radius:12px;padding:6px 8px;gap:6px;box-shadow:0 10px 30px #000a}
 #info.top{bottom:auto;top:10px}
@@ -159,6 +160,17 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
 .stars{text-shadow:0 0 14px #ffd23a88}.stars s{color:#1f2a48;text-shadow:none}
 #pausetag{text-shadow:0 0 14px var(--cyan),0 2px 12px #000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* speed button: fast-forward icon with the speed, glows above 1x, one-time hint */
+#top #spd{width:auto;min-width:56px;padding:0 9px;display:flex;gap:4px;align-items:center;justify-content:center;color:#27d8ff}
+#top #spd svg{width:15px;height:15px}
+#top #spd b{font-size:15px;color:#f6ebe3}
+#top #spd.fast{background:#27d8ff;border-color:#27d8ff;color:#05070f;box-shadow:0 0 14px #27d8ff99}
+#top #spd.fast b{color:#05070f}
+#spd.nudge{animation:nudge 1s infinite}
+#top{position:relative}
+#spdtip{position:absolute;z-index:20;top:calc(100% + 6px);right:52px;background:#3dffb5;color:#05070f;font-weight:700;font-size:13px;padding:6px 11px;border-radius:14px;white-space:nowrap;cursor:pointer;animation:bob 1.2s ease-in-out infinite}
+#spdtip::before{content:'';position:absolute;top:-6px;right:26px;border:6px solid transparent;border-top:0;border-bottom-color:#3dffb5}
+@keyframes bob{50%{transform:translateY(3px)}}
 </style>
 </head>
 <body>
@@ -168,7 +180,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
     <div class="stat" id="cashbox" title="Credits"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd166"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a4741c" stroke-width="1.6"/></svg><span id="cash">200</span></div>
     <div class="stat" id="wvbox" title="Wave progress"><small>Wave</small><span id="wv">0/12</span><i id="prog"></i></div>
     <div class="sp"></div>
-    <button id="spd" title="Game speed" aria-label="Game speed">1x</button>
+    <button id="spd" title="Game speed" aria-label="Game speed"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3v10l6-5zM8.5 3v10l6-5z"/></svg><b>1x</b></button><div id="spdtip" hidden>Tap to speed up</div>
     <button id="pz" title="Pause and menu (P)" aria-label="Pause and menu"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><button id="zoomr" hidden aria-label="Zoom out">Zoom out</button><div id="pausetag">Paused</div><div id="hint"></div>
@@ -594,6 +606,12 @@ function build(type, x, y) {
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
 }
+const HINT_MS = 6000;
+let hintKey = '', hintAt = 0, hintClosed = false, hintTip = null, spdTipAt = 0, tipsOn = true, tipsSeen = new Set();
+try { tipsOn = localStorage.getItem('dustline-tips') !== '0'; tipsSeen = new Set(JSON.parse(localStorage.getItem('dustline-tips-seen') || '[]')); } catch (e) {}
+function markTip(k) { tipsSeen.add(k); try { localStorage.setItem('dustline-tips-seen', JSON.stringify([...tipsSeen])); } catch (e) {} }
+function setTips(on) { tipsOn = on; try { localStorage.setItem('dustline-tips', on ? '1' : '0'); } catch (e) {} if (on) { tipsSeen.clear(); try { localStorage.removeItem('dustline-tips-seen'); } catch (e) {} hintKey = ''; spdTipAt = 0; } }
+let spedUp = false; try { spedUp = localStorage.getItem('dustline-sped') === '1'; } catch (e) {}
 let learned = false; try { learned = localStorage.getItem('dustline-upgraded') === '1'; } catch (e) {}
 const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
@@ -1317,7 +1335,7 @@ function render() {
   }
   ctx.textBaseline = 'alphabetic';
   // first-time pointer: shows until the player has upgraded once
-  const coach = !learned && !S.sel && !S.build && !S.over && S.towers.find(canUp);
+  const coach = tipsOn && !learned && !S.sel && !S.build && !S.over && S.towers.find(canUp);
   if (coach) {
     const msg = 'Tap to upgrade', fs = Math.max(13, Math.round(TS * .34));
     ctx.font = `700 ${fs}px 'Chakra Petch',system-ui,sans-serif`;
@@ -1394,18 +1412,27 @@ function refreshUI(force) {
       const aim = $('aim'); aim.textContent = AIM_LABEL[t.aim]; aim.disabled = T.kind === 'aura'; if (T.kind === 'aura') aim.textContent = 'Area';
     }
   }
-  const h = $('hint');
-  if (t) h.textContent = '';
-  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; h.innerHTML = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
-  else if (S.wave === 0 && !S.towers.length) h.textContent = 'Pick a defense, then tap a tile beside the road.';
+  // hint line: what to do next, the next wave and a tip. It sits at the bottom of the board,
+  // hides itself after a few seconds, closes with a tap, and the same tip is never shown twice.
+  let hk = '', hh = '';
+  if (t) {}
+  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; hk = 'build:' + S.build + ':' + (need > 0); hh = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
+  else if (S.wave === 0 && !S.towers.length) { hk = 'first'; hh = 'Pick a defense, then tap a tile beside the road.'; }
   else if (!spawning() && S.wave < WAVES.length && !S.over) {
     const nx = WAVES[S.wave], types = nx.map(g => g[0]);
-    const tip = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? TIPS.upgrade : TIPS[TIP_ORDER.find(t => types.includes(t))];
-    h.innerHTML = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : '');
+    const tk = S.towers.length >= 6 && S.towers.every(t => t.lv === 0) ? 'upgrade' : TIP_ORDER.find(t => types.includes(t)), tip = tk && !tipsSeen.has(tk) ? TIPS[tk] : '';
+    hk = 'wave:' + S.wave; hh = 'Next wave: ' + nx.map(([t, n]) => n + ' ' + FOES[t].name + (n > 1 ? 's' : '')).join(', ') + (tip ? '<br><b>Tip:</b> ' + tip : ''); hintTip = tip ? tk : null;
   }
-  else h.textContent = !learned && S.towers.some(canUp) ? 'Defenses with a green arrow can be upgraded. Tap one.' : '';
+  else if (!learned && S.towers.some(canUp)) { hk = 'arrows'; hh = 'Defenses with a green arrow can be upgraded. Tap one.'; }
+  if (!tipsOn && !hk.startsWith('build:')) hk = '';
+  if (hk !== hintKey) { hintKey = hk; hintAt = performance.now(); hintClosed = false; if (!hk.startsWith('wave:')) hintTip = null; }
+  const h = $('hint'), showH = hk && !hintClosed && performance.now() - hintAt < HINT_MS;
+  if (showH) { if (h.dataset.k !== hk + hh.length) { h.dataset.k = hk + hh.length; h.innerHTML = '<span>' + hh + '</span><i aria-label="Close tip">✕</i>'; } h.hidden = false; }
+  else { if (!h.hidden && hintTip) markTip(hintTip); h.hidden = true; h.dataset.k = ''; }
   $('pausetag').classList.toggle('on', S.paused);
-  $('spd').textContent = S.speed + 'x';
+  $('spd').querySelector('b').textContent = S.speed + 'x'; $('spd').classList.toggle('fast', S.speed > 1);
+  const tip = tipsOn && !spedUp && S.wave > 0 && !S.over && (spawning() || S.foes.length > 0) && (spdTipAt = spdTipAt || performance.now()) && performance.now() - spdTipAt < HINT_MS;
+  $('spdtip').hidden = !tip; $('spd').classList.toggle('nudge', tip);
 }
 
 shop.addEventListener('click', e => {
@@ -1463,11 +1490,13 @@ function tapAt(ev) {
 }
 $('x').onclick = () => { S.sel = null; refreshUI(); };
 $('zoomr').onclick = () => resetZoom();
+$('hint').onclick = () => { hintClosed = true; if (hintTip) markTip(hintTip); refreshUI(); };
+$('spdtip').onclick = () => { spdTipAt = 1; refreshUI(); };
 $('up').onclick = () => upgrade(S.sel);
 $('sell').onclick = () => sell(S.sel);
 $('aim').onclick = () => { const t = S.sel; if (!t) return; t.aim = AIMS[(AIMS.indexOf(t.aim) + 1) % AIMS.length]; refreshUI(); };
 $('wave').onclick = () => launch();
-$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; refreshUI(); };
+$('spd').onclick = () => { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; if (!spedUp) { spedUp = true; try { localStorage.setItem('dustline-sped', '1'); } catch (e) {} } refreshUI(); };
 $('pz').onclick = () => { audioOn(); showOverlay('pause'); };
 addEventListener('keydown', ev => {
   if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ' || ((ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') && ovKind === 'pause')) { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
@@ -1569,11 +1598,11 @@ function showOverlay(kind) {
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
       <canvas id="lineup" width="720" height="200"></canvas>
       <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Pinch to zoom, drag to move the map, double-tap empty ground to zoom back out.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
-      ${resumeBtn}${levelList()}${runsBtn}<div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div>`;
+      ${resumeBtn}${levelList()}${runsBtn}<div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'pause') {
     S.paused = true;
     box.innerHTML = `<h2>Paused</h2><p>${LV.name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
-      <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div>`;
+      <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'lose') {
     pushRun(snapshot('lose')); clearSave();
     box.innerHTML = `<h2>The colony fell</h2><p>${LV.name}: you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
@@ -1591,6 +1620,7 @@ function showOverlay(kind) {
   if ($('resume')) $('resume').onclick = resumeGame;
   if ($('restart')) $('restart').onclick = () => startLevel(LEVEL);
   if ($('snd')) $('snd').onclick = () => { setSfx(muted); $('snd').textContent = 'Sound effects: ' + (muted ? 'off' : 'on'); };
+  if ($('tipsb')) $('tipsb').onclick = () => { setTips(!tipsOn); $('tipsb').textContent = 'Show tips: ' + (tipsOn ? 'on' : 'off'); };
   if ($('mus')) $('mus').onclick = () => { setMusic(!musicOn); $('mus').textContent = 'Music: ' + (musicOn ? 'on' : 'off'); };
   if ($('ovgo')) $('ovgo').onclick = () => {
     audioOn();
