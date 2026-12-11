@@ -381,7 +381,7 @@ const FOES = {
   brute:    { name: 'Brute', hp: 240, spd: .75, bounty: 14, armor: 6, leak: 2, r: .42, color: '#b884ff' },
   splitter: { name: 'Splitter', hp: 130, spd: 1.0, bounty: 8, armor: 0, leak: 2, r: .36, color: '#ffb347', split: 3 },
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true, tilt: .5 },
-  skyray:   { name: 'Skyray', hp: 40, spd: .8, bounty: 6, armor: 0, leak: 1, r: .34, color: '#7aa8ff', fly: true },
+  skyray:   { name: 'Skyray', hp: 40, spd: .8, bounty: 6, armor: 0, leak: 1, r: .34, color: '#8f9bff', fly: true },
   queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
 };
 const WAVE_GAP = 15, EARLY_BONUS = 15;
@@ -834,21 +834,19 @@ function leg(g, x, y, kx, ky, fx, fy, c, w) { g.strokeStyle = c; g.lineWidth = w
 
 const ART = {
   skyray(g, s, k, hit) {
-    // a gliding manta-like flyer seen from above: flapping wings, whip tail, glowing eyes
-    const f = .65 + .35 * Math.sin(k * 7);
-    g.strokeStyle = '#2a3a7a'; g.lineWidth = s * .08; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(-s * .5, 0); g.quadraticCurveTo(-s * .95, Math.sin(k * 5) * s * .25, -s * 1.35, Math.sin(k * 5 + 1) * s * .12); g.stroke();
+    // a gliding manta-like flyer seen from above: dark body, glowing wing edges, whip tail, gold eyes
+    const f = .65 + .35 * Math.sin(k * 7), c = '#8f9bff';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-s * .5, 0); g.quadraticCurveTo(-s * .95, Math.sin(k * 5) * s * .25, -s * 1.35, Math.sin(k * 5 + 1) * s * .12); glow(g, c, s * .06);
     for (const d of [-1, 1]) {
-      const wg = g.createLinearGradient(0, 0, 0, d * s * 1.2 * f); wg.addColorStop(0, hit ? '#ffffff' : '#a9c8ff'); wg.addColorStop(1, '#3b4fb0');
-      g.fillStyle = wg; g.strokeStyle = '#1c2660'; g.lineWidth = s * .05;
+      const wg = g.createLinearGradient(0, 0, 0, d * s * 1.2 * f); wg.addColorStop(0, hit ? '#ffffff' : '#2a3170'); wg.addColorStop(1, '#0b1030');
+      g.fillStyle = wg;
       g.beginPath(); g.moveTo(s * .45, d * s * .1); g.quadraticCurveTo(s * .2, d * s * 1.15 * f, -s * .25, d * s * 1.25 * f);
-      g.quadraticCurveTo(-s * .2, d * s * .5 * f, -s * .55, d * s * .08); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = 'rgba(200,225,255,.45)'; g.lineWidth = s * .03;
-      g.beginPath(); g.moveTo(s * .2, d * s * .2); g.quadraticCurveTo(0, d * s * .7 * f, -s * .2, d * s * 1.05 * f); g.stroke();
+      g.quadraticCurveTo(-s * .2, d * s * .5 * f, -s * .55, d * s * .08); g.closePath(); g.fill(); glow(g, c, s * .05);
+      g.beginPath(); g.moveTo(s * .2, d * s * .2); g.quadraticCurveTo(0, d * s * .7 * f, -s * .2, d * s * 1.05 * f); g.strokeStyle = c + '66'; g.lineWidth = s * .03; g.stroke();
     }
-    blob(g, 0, 0, s * .62, s * .26, shade(g, 0, 0, s * .62, hit ? '#fff' : '#d6e4ff', '#34479e'), '#1c2660', s * .05);
-    glint(g, s * .05, -s * .1, s * .25, s * .06, .4);
-    glowEye(g, s * .42, -s * .1, s * .06, '#ffd166'); glowEye(g, s * .42, s * .1, s * .06, '#ffd166');
+    g.beginPath(); g.ellipse(0, 0, s * .62, s * .26, 0, 0, 6.283); g.fillStyle = hit ? '#ffffff' : '#141a48'; g.fill(); glow(g, '#c8d0ff', s * .045);
+    glowEye(g, s * .42, -s * .1, s * .06, '#ffd23a'); glowEye(g, s * .42, s * .1, s * .06, '#ffd23a');
   },
   skitter(g, s, k, hit) {
     const run = k * 26, bob = -Math.abs(Math.sin(run)) * s * .12;
@@ -1078,9 +1076,9 @@ function drawFoe(g, e, tm) {
 
 function drawSky(g, tm) {
   // the flyers' route: a faint dotted line with drifting chevrons
-  g.save(); g.lineWidth = .05; g.setLineDash([.12, .18]); g.strokeStyle = '#9fc4ff40';
-  for (const R of SKY) { g.beginPath(); R.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
-  g.setLineDash([]); g.strokeStyle = '#9fc4ff66'; g.lineWidth = .06; g.lineCap = 'round';
+  g.save(); g.globalCompositeOperation = 'lighter'; g.setLineDash([.12, .18]); g.lineCap = 'round';
+  for (const R of SKY) { g.beginPath(); R.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.globalAlpha = .45; glow(g, '#8f9bff', .035); g.globalAlpha = 1; }
+  g.setLineDash([]); g.strokeStyle = '#8f9bffaa'; g.lineWidth = .06;
   for (let i = 0; i < SKY.length; i++) {
     const R = SKY[i];
     for (let d = (tm * .8) % 2.2; d < R.total - .6; d += 2.2) {
