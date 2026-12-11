@@ -8,7 +8,7 @@ Open `index.html` in any browser. It is one self-contained file, built for an iP
 
 ## Status
 
-Five levels with different maps (some with two alien entrances), five defenses with three upgrade levels each, six alien types including a boss, stars and saved progress.
+Seven levels with different maps (some with two alien entrances, two big maps made for pinch zoom), plus daily levels, five defenses with three upgrade levels each, seven alien types including a flyer and a boss, stars and saved progress.
 
 See [DESIGN.md](DESIGN.md) for the full game design.
 
