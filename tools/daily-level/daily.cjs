@@ -14,6 +14,7 @@ const js = v => JSON.stringify(v).replace(/"/g, "'").replace(/,/g, ', ').replace
 const fmt = L => `  {
     id: '${L.id}', name: '${L.name}', blurb: ${JSON.stringify(L.blurb).replace(/"/g, "'")}, daily: '${L.daily}',
     cols: ${L.cols}, rows: ${L.rows}, cash: ${L.cash}, lives: ${L.lives}, hp: ${L.hp},
+    towers: ${js(L.towers)},
     theme: ${js(L.theme)},
     paths: ${js(L.paths)},
     waves: [

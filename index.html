@@ -56,6 +56,11 @@ button:disabled{opacity:.45;cursor:default}
 .card .air{position:absolute;top:3px;right:5px;font-size:11px;text-decoration:none;color:#9fc4ff;line-height:1}
 .card i{font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
 .card.on{border-color:var(--cyan);background:#163444;box-shadow:0 0 0 1px var(--cyan) inset}
+#shop.many{gap:4px}
+#shop.many .card b{font-size:10.5px;letter-spacing:-.2px}
+#shop.many .card i{font-size:13px}
+#shop.many .card .air{right:3px;font-size:10px}
+#ov .lv em u.new{color:var(--gold);text-decoration:none;font-style:normal}
 .card.poor i{color:#ff8a8a}
 .card.ok i{color:var(--acid)}
 #hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:2;cursor:pointer;background:#120810e0;border:1px solid var(--line);border-radius:12px;padding:5px 10px;line-height:1.35;font-size:13px;color:var(--dim);text-align:center}
@@ -258,6 +263,7 @@ const LEVELS = [
   {
     id: 'twin-canyons', name: 'Twin Canyons', blurb: 'Two rifts, two roads that meet halfway. Guard the junction.',
     cols: 9, rows: 12, cash: 340, lives: 20, hp: 1.6,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser'],
     theme: { crystal: '#ffd166', ground: ['#2a1a10', '#3a2414'], road: ['#9a6a3e', '#b4824f', '#80562f'] },
     paths: [
       [[1.5, -0.8], [1.5, 3.5], [4.5, 3.5], [4.5, 5.5], [1.5, 5.5], [1.5, 8.5], [7.5, 8.5], [7.5, 10.5], [4.5, 10.5], [4.5, 11.4]],
@@ -269,12 +275,12 @@ const LEVELS = [
       [['drone', 10, .9, 0], ['brute', 2, 3, 5]],
       [['splitter', 6, 1.5, 0], ['skitter', 12, .5, 4]],
       [['wraith', 8, 1, 0], ['brute', 3, 2.5, 4], ['skyray', 4, 1.5, 6]],
-      [['skitter', 30, .3, 0], ['drone', 10, .7, 3]],
+      [['skitter', 30, .3, 0], ['drone', 10, .7, 3], ['mender', 3, 2, 5]],
       [['brute', 8, 1.6, 0], ['wraith', 8, .9, 3]],
       [['splitter', 12, 1, 0], ['drone', 14, .6, 2], ['skyray', 6, 1.2, 6]],
       [['queen', 1, 1, 0, 0], ['skitter', 24, .4, 3]],
       [['brute', 12, 1.2, 0], ['wraith', 12, .8, 4]],
-      [['splitter', 12, 1, 0], ['brute', 8, 1.5, 4], ['skitter', 30, .3, 8]],
+      [['splitter', 12, 1, 0], ['brute', 8, 1.5, 4], ['skitter', 30, .3, 8], ['mender', 4, 1.8, 6]],
       [['wraith', 20, .6, 0], ['brute', 10, 1.3, 5], ['skyray', 7, 1.2, 8]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 6, 1], ['brute', 10, 1.6, 6], ['splitter', 10, 1.2, 10], ['wraith', 12, .8, 14]]
     ]
@@ -282,6 +288,7 @@ const LEVELS = [
   {
     id: 'ember-narrows', name: 'Ember Narrows', blurb: 'A short road through hot rock. Aliens reach the dome fast.',
     cols: 9, rows: 12, cash: 380, lives: 20, hp: 2.0,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser'],
     theme: { crystal: '#ff9a4c', ground: ['#2e0f0c', '#40160e'], road: ['#9a4f2e', '#bf6a3c', '#7a3a20'] },
     paths: [[[4.5, -0.8], [4.5, 2.5], [1.5, 2.5], [1.5, 5.5], [7.5, 5.5], [7.5, 8.5], [4.5, 8.5], [4.5, 11.4]]],
     waves: [
@@ -291,19 +298,20 @@ const LEVELS = [
       [['splitter', 6, 1.4, 0], ['wraith', 4, 1.2, 5]],
       [['skitter', 30, .3, 0]],
       [['brute', 6, 1.8, 0], ['drone', 12, .6, 3], ['skyray', 4, 1.5, 6]],
-      [['wraith', 12, .8, 0], ['splitter', 6, 1.3, 4]],
+      [['wraith', 12, .8, 0], ['splitter', 6, 1.3, 4], ['aegis', 2, 2.4, 6]],
       [['brute', 10, 1.4, 0], ['skitter', 24, .35, 5]],
       [['queen', 1, 1, 0], ['drone', 20, .5, 3], ['skyray', 5, 1.4, 8]],
-      [['splitter', 14, .9, 0], ['wraith', 12, .7, 4]],
+      [['splitter', 14, .9, 0], ['wraith', 12, .7, 4], ['aegis', 3, 2, 6]],
       [['brute', 14, 1.1, 0], ['skitter', 30, .3, 6]],
       [['queen', 1, 1, 0], ['wraith', 16, .6, 3], ['queen', 1, 1, 18]],
-      [['brute', 14, 1, 0], ['splitter', 12, .9, 4], ['wraith', 14, .6, 8], ['skyray', 6, 1.3, 10]],
+      [['brute', 14, 1, 0], ['splitter', 12, .9, 4], ['wraith', 14, .6, 8], ['skyray', 6, 1.3, 10], ['aegis', 4, 1.8, 6]],
       [['queen', 2, 10, 0], ['brute', 12, 1.2, 3], ['skitter', 40, .25, 8], ['wraith', 14, .7, 14]]
     ]
   },
   {
     id: 'hive-gate', name: 'Hive Gate', blurb: 'Aliens pour in from both sides at once. The final stand.',
     cols: 9, rows: 12, cash: 400, lives: 20, hp: 1.5,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser'],
     theme: { crystal: '#b6ff3b', ground: ['#1c0f26', '#2a1236'], road: ['#7d5a8a', '#9a74a8', '#634370'] },
     paths: [
       [[-0.8, 1.5], [3.5, 1.5], [3.5, 4.5], [1.5, 4.5], [1.5, 8.5], [4.5, 8.5], [4.5, 11.4]],
@@ -317,10 +325,10 @@ const LEVELS = [
       [['wraith', 10, .9, 0], ['brute', 4, 2.2, 4], ['skyray', 4, 1.4, 6]],
       [['skitter', 36, .25, 0], ['drone', 12, .6, 3]],
       [['brute', 10, 1.4, 0], ['wraith', 10, .8, 3]],
-      [['splitter', 14, .9, 0], ['drone', 16, .5, 2], ['skyray', 8, 1, 6]],
+      [['splitter', 14, .9, 0], ['drone', 16, .5, 2], ['skyray', 8, 1, 6], ['mender', 4, 1.8, 4]],
       [['queen', 1, 1, 0, 0], ['skitter', 30, .35, 3]],
       [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4]],
-      [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8]],
+      [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8], ['aegis', 6, 1.8, 6]],
       [['queen', 1, 1, 0, 1], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8], ['skyray', 7, 1.2, 10]],
       [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 0, 1], ['skitter', 40, .25, 6], ['brute', 12, 1.2, 10]],
@@ -330,6 +338,7 @@ const LEVELS = [
   {
     id: 'dust-sea', name: 'Dust Sea', blurb: 'A huge plain and one very long road. Pinch to zoom, drag to look around.',
     cols: 13, rows: 18, cash: 360, lives: 20, hp: 1.5,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser', 'beacon'],
     theme: { crystal: '#5fe1ff', ground: ['#10182a', '#1a2236'], road: ['#5a6a8a', '#7484a6', '#46546e'] },
     paths: [[[1.5, -0.8], [1.5, 3.5], [11.5, 3.5], [11.5, 7.5], [3.5, 7.5], [3.5, 11.5], [9.5, 11.5], [9.5, 15.5], [6.5, 15.5], [6.5, 17.4]]],
     waves: [
@@ -338,20 +347,21 @@ const LEVELS = [
       [['drone', 12, .8, 0], ['brute', 3, 2.4, 5]],
       [['splitter', 7, 1.4, 0], ['skitter', 16, .45, 4]],
       [['wraith', 10, .9, 0], ['brute', 4, 2.2, 4], ['skyray', 4, 1.5, 6]],
-      [['skitter', 36, .25, 0], ['drone', 12, .6, 3]],
+      [['skitter', 36, .25, 0], ['drone', 12, .6, 3], ['shade', 6, 1.2, 5]],
       [['brute', 10, 1.4, 0], ['wraith', 10, .8, 3], ['skyray', 6, 1.2, 6]],
       [['splitter', 14, .9, 0], ['drone', 16, .5, 2]],
       [['queen', 1, 1, 0], ['skitter', 30, .35, 3], ['skyray', 6, 1.2, 8]],
-      [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4]],
+      [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4], ['shade', 10, .9, 6]],
       [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8], ['skyray', 8, 1.1, 10]],
-      [['queen', 1, 1, 0], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8]],
-      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12]],
+      [['queen', 1, 1, 0], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8], ['mender', 5, 1.6, 6]],
+      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12], ['shade', 12, .8, 10]],
       [['queen', 2, 8, 0], ['brute', 14, 1.2, 4], ['splitter', 12, 1, 10], ['wraith', 18, .6, 14], ['skyray', 10, 1, 16]]
     ]
   },
   {
     id: 'shattered-basin', name: 'Shattered Basin', blurb: 'A wide basin with two long roads that meet at the end. Zoom in to build, zoom out to watch.',
     cols: 14, rows: 18, cash: 420, lives: 20, hp: 1.5,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser', 'beacon'],
     theme: { crystal: '#ff7ad9', ground: ['#200f22', '#2c1430'], road: ['#8a5a86', '#a674a2', '#6e4670'] },
     paths: [
       [[2.5, -0.8], [2.5, 5.5], [5.5, 5.5], [5.5, 9.5], [2.5, 9.5], [2.5, 13.5], [7.5, 13.5], [7.5, 17.4]],
@@ -367,10 +377,10 @@ const LEVELS = [
       [['brute', 10, 1.4, 0], ['wraith', 12, .8, 3], ['skyray', 6, 1.2, 6]],
       [['splitter', 14, .9, 0], ['drone', 18, .5, 2]],
       [['queen', 1, 1, 0, 0], ['skitter', 30, .35, 3], ['skyray', 6, 1.2, 8]],
-      [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4]],
-      [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8], ['skyray', 8, 1, 10]],
+      [['brute', 14, 1.1, 0], ['wraith', 14, .7, 4], ['shade', 5, 1.2, 6]],
+      [['splitter', 14, .9, 0], ['brute', 10, 1.3, 4], ['skitter', 36, .25, 8], ['skyray', 8, 1, 10], ['aegis', 6, 1.8, 6]],
       [['queen', 1, 1, 0, 1], ['wraith', 20, .55, 3], ['brute', 10, 1.3, 8]],
-      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12]],
+      [['brute', 16, 1, 0], ['splitter', 14, .8, 4], ['wraith', 16, .55, 8], ['skyray', 8, 1.1, 12], ['mender', 6, 1.6, 6]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 0, 1], ['skitter', 40, .25, 6], ['brute', 12, 1.2, 10]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 8, 1], ['brute', 14, 1.2, 4], ['splitter', 12, 1, 10], ['wraith', 18, .6, 14], ['skyray', 10, 1, 16]]
     ]
@@ -378,6 +388,7 @@ const LEVELS = [
   {
     id: 'glass-run', name: 'Glass Run', blurb: 'Swarms of skitters and splitters. Arc coils and mortars shine here.', daily: '2026-12-11',
     cols: 9, rows: 12, cash: 340, lives: 20, hp: 1.6,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'laser'],
     theme: {ground: ['#2a1a10', '#3a2414'], road: ['#9a6a3e', '#b4824f', '#80562f']},
     paths: [[[6.5, -0.8], [6.5, 2.5], [1.5, 2.5], [1.5, 6.5], [5.5, 6.5], [5.5, 8.5], [1.5, 8.5], [1.5, 10.5], [4.5, 10.5], [4.5, 11.4]]],
     waves: [
@@ -398,6 +409,7 @@ const LEVELS = [
   {
     id: 'tidal-lock', name: 'Tidal Lock', blurb: 'Twin hooks curl towards the dome. Guard both bends and leave room for air cover.',
     cols: 11, rows: 15, cash: 520, lives: 20, hp: 1.5,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser', 'beacon'],
     theme: { crystal: '#45edff', ground: ['#082335', '#201641'], road: ['#28758a', '#4dabc2', '#214668'] },
     paths: [
       [[3.5, -0.8], [3.5, 1.5], [9.5, 1.5], [9.5, 5.5], [1.5, 5.5], [1.5, 7.5], [5.5, 7.5]],
@@ -410,12 +422,12 @@ const LEVELS = [
       [['drone', 18, .55, 0], ['skyray', 4, 1.6, 0]],
       [['brute', 5, 1.9, 0, 1], ['wraith', 9, .85, 2, 0], ['skitter', 18, .32, 7, 1]],
       [['splitter', 10, .85, 0], ['skitter', 24, .31, 9]],
-      [['brute', 8, 1.6, 0], ['skyray', 6, 1.3, 5, 1], ['wraith', 9, .75, 7, 0]],
+      [['brute', 8, 1.6, 0], ['skyray', 6, 1.3, 5, 1], ['wraith', 9, .75, 7, 0], ['aegis', 3, 2, 9]],
       [['splitter', 9, 1, 0, 0], ['drone', 16, .55, 1, 1], ['skyray', 7, 1.3, 3, 0]],
       [['queen', 1, 1, 0, 0], ['brute', 5, 2, 4, 1], ['skitter', 22, .3, 11, 1]],
-      [['wraith', 18, .65, 0], ['brute', 10, 1.3, 2], ['skyray', 8, 1.1, 9]],
+      [['wraith', 18, .65, 0], ['brute', 10, 1.3, 2], ['skyray', 8, 1.1, 9], ['shade', 10, .9, 5]],
       [['splitter', 16, .7, 0], ['skitter', 48, .17, 5], ['skyray', 8, 1.1, 3]],
-      [['queen', 1, 1, 0, 1], ['brute', 8, 1.55, 3, 0], ['wraith', 12, .65, 11, 1], ['skyray', 6, 1.2, 16, 0]],
+      [['queen', 1, 1, 0, 1], ['brute', 8, 1.55, 3, 0], ['wraith', 12, .65, 11, 1], ['skyray', 6, 1.2, 16, 0], ['aegis', 4, 1.8, 6]],
       [['brute', 16, .96, 0], ['splitter', 12, .9, 4], ['wraith', 16, .6, 9], ['skyray', 10, 1, 1]],
       [['queen', 1, 1, 0, 0], ['queen', 1, 1, 5, 1], ['splitter', 12, .95, 7], ['skyray', 12, .9, 6], ['skitter', 42, .22, 22]]
     ]
@@ -423,6 +435,7 @@ const LEVELS = [
   {
     id: 'ochre-drift', name: 'Ochre Drift', blurb: 'Two roads curl in from opposite edges to a dome in the middle. A bit of everything. Keep a balanced defense.', daily: '2026-12-12',
     cols: 11, rows: 15, cash: 460, lives: 20, hp: 1.65,
+    towers: ['pulse', 'frost', 'arc', 'mortar', 'rail', 'beacon'],
     theme: {crystal: '#ff7ad9', ground: ['#26101a', '#361624'], road: ['#9a4f6a', '#b46a84', '#7a3a52']},
     paths: [[[7.5, -0.8], [7.5, 2.5], [1.5, 2.5], [1.5, 5.5], [7.5, 5.5], [7.5, 7.5], [5.5, 7.5]], [[3.5, 15.8], [3.5, 12.5], [9.5, 12.5], [9.5, 9.5], [3.5, 9.5], [3.5, 7.5], [5.5, 7.5]]],
     waves: [
@@ -487,9 +500,16 @@ const TOWERS = {
   frost:  { name: 'Frost spire', short: 'Frost', desc: 'Pulses a chill that hits and slows everything nearby.', color: '#9fd0ff', cost: [70, 60, 100], dmg: [4, 7, 11], range: [1.7, 1.9, 2.1], rate: [.6, .55, .5], slow: [.35, .45, .55], kind: 'aura', air: false },
   arc:    { name: 'Arc coil', short: 'Arc', desc: 'Lightning that jumps between aliens.', color: '#ffe066', cost: [120, 100, 150], dmg: [20, 32, 50], range: [2.2, 2.4, 2.6], rate: [1.1, 1, .85], chain: [3, 4, 6], kind: 'chain', air: true },
   mortar: { name: 'Nova mortar', short: 'Mortar', desc: 'Lobs shells that blast whole groups.', color: '#ff8a4c', cost: [130, 110, 170], dmg: [30, 50, 80], range: [3, 3.3, 3.6], rate: [1.7, 1.55, 1.35], splash: [.95, 1.1, 1.25], kind: 'shell', air: false },
-  rail:   { name: 'Rail lance', short: 'Rail', desc: 'Huge long-range hits that ignore armor.', color: '#ff5fa8', cost: [150, 120, 190], dmg: [70, 125, 210], range: [3.9, 4.4, 4.9], rate: [1.9, 1.7, 1.5], pierce: true, kind: 'beam', air: true }
+  rail:   { name: 'Rail lance', short: 'Rail', desc: 'Huge long-range hits that ignore armor.', color: '#ff5fa8', cost: [150, 120, 190], dmg: [70, 125, 210], range: [3.9, 4.4, 4.9], rate: [1.9, 1.7, 1.5], pierce: true, kind: 'beam', air: true },
+  // a steady beam: damage per second climbs from 1x to heat[lv] while it stays locked on one alien
+  laser:  { name: 'Laser prism', short: 'Laser', desc: 'A steady beam that locks on and burns hotter the longer it holds one alien. Melts armor.', color: '#ff4a4a', cost: [140, 110, 170], dmg: [16, 26, 40], range: [2.4, 2.6, 2.8], rate: [0, 0, 0], heat: [3, 3.5, 4], warm: 2.5, pierce: true, kind: 'laser', air: true },
+  // support: boosts the damage of defenses in range and reveals cloaked shades. Boosts don't stack.
+  beacon: { name: 'Beacon', short: 'Beacon', desc: 'Boosts the damage of nearby defenses and reveals cloaked Shades in range.', color: '#b98cff', cost: [100, 90, 140], dmg: [0, 0, 0], range: [2, 2.3, 2.6], rate: [0, 0, 0], boost: [.25, .35, .5], kind: 'boost', air: false }
 };
-const ORDER = ['pulse', 'frost', 'arc', 'mortar', 'rail'];
+const ORDER = ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser', 'beacon'];
+// the classic five; a level lists its own defenses in LV.towers, otherwise it gets these
+const CLASSIC = ['pulse', 'frost', 'arc', 'mortar', 'rail'];
+const roster = () => (LV.towers || CLASSIC).filter(k => TOWERS[k]);
 const FOES = {
   skitter:  { name: 'Skitter', hp: 28, spd: 2.1, bounty: 3, armor: 0, leak: 1, r: .22, color: '#b6ff3b' },
   drone:    { name: 'Drone', hp: 65, spd: 1.25, bounty: 5, armor: 0, leak: 1, r: .3, color: '#6ff2c0', tilt: .3 },
@@ -497,7 +517,13 @@ const FOES = {
   splitter: { name: 'Splitter', hp: 130, spd: 1.0, bounty: 8, armor: 0, leak: 2, r: .36, color: '#ffb347', split: 3 },
   wraith:   { name: 'Wraith', hp: 85, spd: 1.55, bounty: 9, armor: 0, leak: 1, r: .3, color: '#dcd0ff', phase: true, tilt: .5 },
   skyray:   { name: 'Skyray', hp: 40, spd: .8, bounty: 6, armor: 0, leak: 1, r: .34, color: '#8f9bff', fly: true },
-  queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 }
+  queen:    { name: 'Hive queen', hp: 1500, spd: .42, bounty: 150, armor: 4, leak: 10, r: .62, color: '#ff4d6d', spawn: 4 },
+  // every 2.5s heals aliens within 1.2 tiles (itself too) by a share of their health; an alien takes at most one heal every 2s
+  mender:   { name: 'Mender', hp: 110, spd: .9, bounty: 9, armor: 0, leak: 1, r: .32, color: '#ff8fd0', heal: .05 },
+  // an energy shield soaks up hits before its health; an Arc coil zap pops the whole shield
+  aegis:    { name: 'Aegis', hp: 100, spd: .85, bounty: 12, armor: 0, leak: 2, r: .38, color: '#4fb6ff', shield: 120 },
+  // cloaked: defenses can't aim at it unless a Beacon is in range. Frost and blasts still touch it
+  shade:    { name: 'Shade', hp: 75, spd: 1.4, bounty: 8, armor: 0, leak: 1, r: .28, color: '#36f0d0', cloak: true, tilt: .5 }
 };
 const WAVE_GAP = 15, EARLY_BONUS = 15;
 // gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.8x, wave 12 = 2.5x
@@ -511,7 +537,7 @@ const DIFFS = {
 let DIFF = 'normal'; try { const d = localStorage.getItem('dustline-diff'); if (DIFFS[d]) DIFF = d; } catch (e) {}
 const diffOf = () => DIFFS[(S && S.diff) || DIFF] || DIFFS.normal;
 const hpScale = w => (1 + .08 * (w - 1) + .005 * (w - 1) ** 2) * (1 + (LV.hp - 1) * Math.min(1, (w - 1) / 6)) * diffOf().hp;
-const TIP_ORDER = ['skyray', 'queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
+const TIP_ORDER = ['shade', 'aegis', 'mender', 'skyray', 'queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
 const TIPS = {
   drone: 'pulse turrets make short work of drones.',
   skitter: 'skitters come in fast swarms. Arc coils and mortars hit many at once.',
@@ -520,6 +546,11 @@ const TIPS = {
   wraith: 'wraiths fade out of sight and can\'t be aimed at, but frost spires and mortar blasts still hit them.',
   skyray: 'skyrays fly over the road on the dotted sky route. Only pulse turrets, arc coils and rail lances can hit them (the ✈ badge). Frost and mortars can\'t.',
   queen: 'the hive queen is huge and armored and keeps spawning skitters. Upgraded rail lances bring her down.',
+  mender: 'menders heal the aliens around them. Set a defense to Aim: strong, or burst them down before they reach the pack.',
+  aegis: 'aegis aliens carry a shield that soaks up hits. One zap from an arc coil pops it, then everything hurts again.',
+  shade: 'shades are cloaked: defenses can\'t aim at them unless a Beacon is in range. Frost and mortar blasts still hit them.',
+  laser: 'New defense: the laser prism locks on and burns hotter the longer it holds one alien. Great against big, slow ones.',
+  beacon: 'New defense: the beacon boosts every defense in its range and reveals cloaked shades. Build it in the middle of a cluster.',
   upgrade: 'upgrading a defense roughly doubles its power and costs less than building a new one. Tap a defense with a green arrow.'
 };
 const AIMS = ['first', 'strong', 'last'];
@@ -562,6 +593,8 @@ function noise(dur, vol, freq, when, bus, q) {
 }
 const SFX = {
   pulse: () => tone('square', 980, 520, .05, .02),
+  laser: () => { tone('sine', 300, 1400, .18, .03); tone('sawtooth', 600, 900, .12, .012); },
+  shield: () => { tone('triangle', 1800, 400, .2, .04); noise(.15, .04, 5000, 0, 0, 2); },
   frost: () => { tone('sine', 1400, 700, .25, .025); noise(.25, .03, 6000, 0, 0, 3); },
   arc: () => { tone('sawtooth', 1600, 180, .12, .025); noise(.12, .05, 3000, 0, 0, .7); },
   mortar: () => { tone('triangle', 180, 60, .2, .08); noise(.12, .06, 400); },
@@ -616,7 +649,7 @@ document.addEventListener('visibilitychange', () => { if (!ac) return; if (docum
 let S;
 function newGame() {
   S = { level: LEVEL, diff: DIFF, cash: Math.round(LV.cash * (DIFFS[DIFF] || DIFFS.normal).cash), lives: LV.lives, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], decals: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
-  S.started = null;
+  S.started = null; S.build = null;
   refreshUI(true);
 }
 const spawning = () => S.spawners.length > 0;
@@ -632,20 +665,27 @@ function launch() {
   S.wave++;
   for (const [type, count, gap, delay, path] of WAVES[S.wave - 1]) S.spawners.push({ type, left: count, gap, t: delay, w: S.wave, path, n: S.spawners.length });
   S.timer = null; audioOn(); saveCurrent(); sfx(WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'queen' : 'wave');
-  banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : WAVES[S.wave - 1].some(g => FOES_FLY.has(g[0])) ? 'Flyers incoming: they skip the road' : '');
+  banner(S.wave === WAVES.length ? 'Final wave!' : 'Wave ' + S.wave + ' of ' + WAVES.length, WAVES[S.wave - 1].some(g => g[0] === 'queen') ? 'A hive queen approaches' : WAVES[S.wave - 1].some(g => g[0] === 'shade') ? 'Cloaked shades: beacons reveal them' : WAVES[S.wave - 1].some(g => FOES_FLY.has(g[0])) ? 'Flyers incoming: they skip the road' : '');
   refreshUI();
 }
 
 function makeFoe(type, w, d, pi) {
   const D = FOES[type], sc = hpScale(w); pi = pi || 0;
   const [x, y, a] = posAt(d, pi, D.fly);
-  return { type, D, pi, fly: !!D.fly, hp: D.hp * sc, max: D.hp * sc, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: false, st: D.spawn || 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
+  const sh = (D.shield || 0) * sc;
+  return { type, D, pi, fly: !!D.fly, hp: D.hp * sc, max: D.hp * sc, sh, shMax: sh, d, x, y, a, w, slowT: 0, slowA: 0, pt: Math.random() * 3, phased: !!D.cloak, st: D.spawn || 0, ht: D.heal ? 1 + Math.random() : 0, hit: 0, dead: false, seed: Math.random() * 10, face: 1, off: (Math.random() - .5) * .3 };
 }
 
-function hurt(e, dmg, pierce) {
+// src is the attacking defense type: an arc zap pops a shield outright, other hits wear it down
+function hurt(e, dmg, pierce, src) {
   if (e.dead) return;
+  if (e.sh > 0) {
+    if (src === 'arc') { e.sh = 0; ring(e.x, e.y, e.D.r * 1.8, '#9fe0ff', .35); burst(e.x, e.y, '#9fe0ff', 10); sfx('shield'); }
+    else { e.sh -= dmg; if (src !== 'laser') e.hit = .06; }
+    return;
+  }
   const a = pierce ? 0 : e.D.armor;
-  e.hp -= Math.max(dmg * .25, dmg - a); e.hit = .12;
+  e.hp -= Math.max(dmg * .25, dmg - a); if (src !== 'laser') e.hit = .12;
   if (e.hp <= 0) kill(e);
 }
 function kill(e) {
@@ -661,12 +701,19 @@ function kill(e) {
 
 function canBuild(x, y) { return x >= 0 && y >= 0 && x < COLS && y < ROWS && !ROAD.has(x + ',' + y) && !S.grid.has(x + ',' + y); }
 function build(type, x, y) {
-  const T = TOWERS[type]; if (!canBuild(x, y) || S.cash < T.cost[0]) return null;
+  const T = TOWERS[type]; if (!T || !roster().includes(type) || !canBuild(x, y) || S.cash < T.cost[0]) return null;
   S.cash -= T.cost[0];
   const t = { type, T, lv: 0, x: x + .5, y: y + .5, gx: x, gy: y, cd: 0, ang: -Math.PI / 2, spent: T.cost[0], aim: type === 'rail' ? 'strong' : 'first', flash: 0, born: S.t };
-  S.towers.push(t); S.grid.set(x + ',' + y, t); S.built[type] = (S.built[type] || 0) + 1;
+  S.towers.push(t); S.grid.set(x + ',' + y, t); S.built[type] = (S.built[type] || 0) + 1; boosts();
   ring(t.x, t.y, .7, T.color, .4); sfx('build'); audioOn();
   return t;
+}
+// each defense takes the strongest boost of any beacon in range (beacons don't stack); recalculated when defenses change
+function boosts() {
+  for (const t of S.towers) {
+    t.boost = 0;
+    for (const b of S.towers) if (b.T.kind === 'boost' && b !== t && (b.x - t.x) ** 2 + (b.y - t.y) ** 2 <= b.T.range[b.lv] ** 2) t.boost = Math.max(t.boost, b.T.boost[b.lv]);
+  }
 }
 const HINT_MS = 6000;
 let hintKey = '', hintAt = 0, hintClosed = false, hintTip = null, spdTipAt = 0, tipsOn = true, tipsSeen = new Set();
@@ -679,12 +726,12 @@ const canUp = t => t.lv < 2 && S.cash >= t.T.cost[t.lv + 1];
 function upgrade(t) {
   if (!t || t.lv >= 2) return;
   const c = t.T.cost[t.lv + 1]; if (S.cash < c) return;
-  S.cash -= c; t.spent += c; t.lv++; S.ups++; learned = true; try { localStorage.setItem('dustline-upgraded', '1'); } catch (e) {} ring(t.x, t.y, 1, t.T.color, .5); burst(t.x, t.y, '#b6ff3b', 12); sfx('upgrade'); refreshUI();
+  S.cash -= c; t.spent += c; t.lv++; S.ups++; boosts(); learned = true; try { localStorage.setItem('dustline-upgraded', '1'); } catch (e) {} ring(t.x, t.y, 1, t.T.color, .5); burst(t.x, t.y, '#b6ff3b', 12); sfx('upgrade'); refreshUI();
 }
 function sell(t) {
   if (!t) return;
   const v = Math.floor(t.spent * .7); S.cash += v; S.sold++;
-  S.towers = S.towers.filter(o => o !== t); S.grid.delete(t.gx + ',' + t.gy);
+  S.towers = S.towers.filter(o => o !== t); S.grid.delete(t.gx + ',' + t.gy); boosts();
   addText(t.x, t.y, '+' + v, '#ffd166'); burst(t.x, t.y, '#aaaaaa', 10);
   S.sel = null; refreshUI();
 }
@@ -731,6 +778,8 @@ function step(dt) {
     e.hit -= dt;
     e.d += foeSpeed(e) * dt;
     if (e.D.phase) { e.pt += dt; e.phased = (e.pt % 3.4) > 2.4; }
+    if (e.D.cloak) { let seen = false; for (const b of S.towers) if (b.T.kind === 'boost' && (b.x - e.x) ** 2 + (b.y - e.y) ** 2 <= b.T.range[b.lv] ** 2) { seen = true; break; } if (seen && e.phased && e.d > 0) ring(e.x, e.y, .5, '#b98cff', .3); e.phased = !seen; }
+    if (e.D.heal) { e.ht -= dt; if (e.ht <= 0 && e.d > 0) { e.ht = 2.5; let any = false; for (const o of S.foes) if (!o.dead && o.hp < o.max && !(o.healT > S.t) && (o.x - e.x) ** 2 + (o.y - e.y) ** 2 <= 1.44) { o.hp = Math.min(o.max, o.hp + o.max * e.D.heal); o.healT = S.t + 2; any = true; } if (any) ring(e.x, e.y, 1.2, e.D.color, .5); } }
     if (e.D.spawn) { e.st -= dt; if (e.st <= 0 && e.d > .5) { e.st = e.D.spawn; S.foes.push(makeFoe('skitter', e.w, e.d - .3, e.pi)); } }
     const [x, y, a] = posAt(e.d, e.pi, e.fly);
     const na = a + Math.PI / 2; e.x = x + Math.cos(na) * e.off; e.y = y + Math.sin(na) * e.off; e.a = a;
@@ -751,14 +800,26 @@ function step(dt) {
   // towers
   for (const t of S.towers) {
     t.cd -= dt; t.flash -= dt;
-    const T = t.T, lv = t.lv, R = T.range[lv];
+    const T = t.T, lv = t.lv, R = T.range[lv], pw = 1 + (t.boost || 0);
+    if (T.kind === 'boost') continue;
+    if (T.kind === 'laser') {
+      // keep the lock while the target stays in range and visible, otherwise pick a new one and cool down
+      let e = t.tg;
+      if (!e || e.dead || e.phased || (e.x - t.x) ** 2 + (e.y - t.y) ** 2 > R * R || !S.foes.includes(e)) { e = pickTarget(t, R); if (e !== t.tg) { t.heat = 0; if (e) sfx('laser'); } t.tg = e; }
+      if (!e) continue;
+      t.heat = Math.min(1, (t.heat || 0) + dt / T.warm);
+      t.ang = Math.atan2(e.y - t.y, e.x - t.x);
+      hurt(e, T.dmg[lv] * (1 + (T.heat[lv] - 1) * t.heat) * pw * dt, true, 'laser');
+      if (e.dead) t.tg = null;
+      continue;
+    }
     if (T.kind === 'aura') {
       if (t.cd <= 0) {
         let any = false;
         for (const e of S.foes) {
           if (e.dead || e.fly) continue;
           const dx = e.x - t.x, dy = e.y - t.y; if (dx * dx + dy * dy > R * R) continue;
-          any = true; e.slowA = e.slowT > 0 ? Math.max(e.slowA, T.slow[lv]) : T.slow[lv]; e.slowT = 1.1; hurt(e, T.dmg[lv]);
+          any = true; e.slowA = e.slowT > 0 ? Math.max(e.slowA, T.slow[lv]) : T.slow[lv]; e.slowT = 1.1; hurt(e, T.dmg[lv] * pw, false, 'frost');
         }
         if (any) { ring(t.x, t.y, R, T.color, .5); t.cd = T.rate[lv]; t.flash = .2; sfx('frost'); }
       }
@@ -772,20 +833,20 @@ function step(dt) {
     if (t.cd > 0) continue;
     t.cd = T.rate[lv]; t.flash = .1;
     const mx = t.x + Math.cos(t.ang) * .38, my = t.y + Math.sin(t.ang) * .38;
-    if (T.kind === 'bullet') { S.shots.push({ k: 'b', x: mx, y: my, tg: e, tx: e.x, ty: e.y, dmg: T.dmg[lv], c: T.color }); sfx('pulse'); }
-    else if (T.kind === 'beam') { hurt(e, T.dmg[lv], true); S.fx.push({ k: 'beam', x: mx, y: my, x2: e.x, y2: e.y, c: T.color, t: 0, life: .22 }); burst(e.x, e.y, T.color, 8); ring(e.x, e.y, .45, '#ffffff', .2); ring(mx, my, .25, T.color, .2); sfx('rail'); }
+    if (T.kind === 'bullet') { S.shots.push({ k: 'b', x: mx, y: my, tg: e, tx: e.x, ty: e.y, dmg: T.dmg[lv] * pw, c: T.color }); sfx('pulse'); }
+    else if (T.kind === 'beam') { hurt(e, T.dmg[lv] * pw, true, 'rail'); S.fx.push({ k: 'beam', x: mx, y: my, x2: e.x, y2: e.y, c: T.color, t: 0, life: .22 }); burst(e.x, e.y, T.color, 8); ring(e.x, e.y, .45, '#ffffff', .2); ring(mx, my, .25, T.color, .2); sfx('rail'); }
     else if (T.kind === 'shell') {
       const [px, py] = posAt(e.d + foeSpeed(e) * .8, e.pi);
-      S.shots.push({ k: 's', sx: mx, sy: my, tx: px, ty: py, t: 0, dur: .8, dmg: T.dmg[lv], rad: T.splash[lv], c: T.color }); sfx('mortar');
+      S.shots.push({ k: 's', sx: mx, sy: my, tx: px, ty: py, t: 0, dur: .8, dmg: T.dmg[lv] * pw, rad: T.splash[lv], c: T.color }); sfx('mortar');
     } else if (T.kind === 'chain') {
-      const hit = [e]; let cur = e, dmg = T.dmg[lv];
+      const hit = [e]; let cur = e, dmg = T.dmg[lv] * pw;
       const pts = [[t.x, t.y - .2], [e.x, e.y]];
-      hurt(e, dmg);
+      hurt(e, dmg, false, 'arc');
       for (let i = 1; i < T.chain[lv]; i++) {
         let nx = null, nd = 1.7 * 1.7;
         for (const o of S.foes) { if (o.dead || o.phased || hit.includes(o)) continue; const dd = (o.x - cur.x) ** 2 + (o.y - cur.y) ** 2; if (dd < nd) { nd = dd; nx = o; } }
         if (!nx) break;
-        dmg *= .85; hit.push(nx); pts.push([nx.x, nx.y]); hurt(nx, dmg); cur = nx;
+        dmg *= .85; hit.push(nx); pts.push([nx.x, nx.y]); hurt(nx, dmg, false, 'arc'); cur = nx;
       }
       S.fx.push({ k: 'zap', pts, c: T.color, t: 0, life: .25 }); sfx('arc');
     }
@@ -796,14 +857,14 @@ function step(dt) {
     if (s.k === 'b') {
       if (!s.tg.dead) { s.tx = s.tg.x; s.ty = s.tg.y; }
       const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), v = 12 * dt;
-      if (d <= v + .1) { s.done = true; if (!s.tg.dead) { hurt(s.tg, s.dmg); burst(s.tx, s.ty, s.c, 3); sfx('hit'); } }
+      if (d <= v + .1) { s.done = true; if (!s.tg.dead) { hurt(s.tg, s.dmg, false, 'pulse'); burst(s.tx, s.ty, s.c, 3); sfx('hit'); } }
       else { s.px = s.x; s.py = s.y; s.x += dx / d * v; s.y += dy / d * v; }
     } else {
       s.t += dt;
       if (Math.random() < .5) { const f = s.t / s.dur; S.fx.push({ k: 'smoke', x: s.sx + (s.tx - s.sx) * f, y: s.sy + (s.ty - s.sy) * f - Math.sin(f * Math.PI) * 1.2, t: 0, life: .5 }); }
       if (s.t >= s.dur) {
         s.done = true;
-        for (const e of S.foes) if (!e.dead && !e.fly && (e.x - s.tx) ** 2 + (e.y - s.ty) ** 2 <= s.rad * s.rad) hurt(e, s.dmg);
+        for (const e of S.foes) if (!e.dead && !e.fly && (e.x - s.tx) ** 2 + (e.y - s.ty) ** 2 <= s.rad * s.rad) hurt(e, s.dmg, false, 'mortar');
         ring(s.tx, s.ty, s.rad, s.c, .35); S.fx.push({ k: 'boom', x: s.tx, y: s.ty, r: s.rad, c: s.c, t: 0, life: .28 }); burst(s.tx, s.ty, s.c, 14); S.shake = Math.max(S.shake, .08); sfx('boom');
       }
     }
@@ -1111,6 +1172,31 @@ function makeTowerArt(type, lv) {
     strip(0, -1, L, 2, ice);
     disc(-8, 0, 11, dark, c, 2);
     orb(g, -8, 0, 6, c, true);
+  } else if (type === 'laser') {
+    // A focusing prism feeding a short emitter barrel with a hot lens.
+    const L = 34 + lv * 4;
+    disc(0, 0, 22, metal, c, 2);
+    strip(6, -7, L - 6, 14, ramp(-7, 14, ice, '#5a1020', dark));
+    strip(10, -1.5, L - 12, 3, c);
+    for (let i = 0; i <= lv; i++) strip(14 + i * 6, -7, 2, 14, dark);
+    disc(L, 0, 8, dark, ice, 2);
+    orb(g, L, 0, 4.5, c, true);
+    facet([-17,-18, 13,0, -17,18], ramp(-18, 36, '#ffffff', c, '#5a0a1a'), ice, 1.6);
+    facet([-17,-18, -6,0, -17,18], '#ffffff55');
+    orb(g, -6, 0, 4, '#ffd0d0', false);
+  } else if (type === 'beacon') {
+    // A mast with stacked emitter rings and a lamp on top; it doesn't turn.
+    const top = -38 - lv * 4;
+    for (let i = 0; i < 3; i++) {
+      const y = 14 - i * 12;
+      g.beginPath(); g.ellipse(0, y, 27 - i * 6 + lv * 2, 8 - i * 1.5, 0, 0, Math.PI * 2);
+      finish('#2a144488', dark, 6);
+      finish(null, ramp(y - 8, 16, '#5a2a99', c, '#f4e6ff'), 2.6);
+    }
+    strip(-4, top, 8, 52, metal);
+    strip(-1.2, top, 2.4, 50, ice);
+    disc(0, top, 10, shade(g, 0, top, 10, '#ffffff', '#7b3bd6'), ice, 1.5);
+    orb(g, 0, top, 6, c, false);
   }
   return { plate, head: g.canvas };
 }
@@ -1120,17 +1206,19 @@ function drawTower(g, type, lv, ang, tm, flash) {
   const { plate, head } = towerArt.get(key);
   g.drawImage(plate, -.75, -.75, 1.5, 1.5);
   g.save();
-  if (type !== 'frost' && type !== 'arc') {
+  if (type !== 'frost' && type !== 'arc' && type !== 'beacon') {
     g.rotate(ang);
     if (flash > 0) g.translate(-flash * .6, 0);
   }
   g.drawImage(head, -.75, -.75, 1.5, 1.5);
   if (type === 'frost') orb(g, 0, -.05, .05 + .01 * Math.sin(tm * 3), c, flash > 0);
+  else if (type === 'beacon') { const y = (-38 - lv * 4) / 100; orb(g, 0, y, .07 + .025 * Math.sin(tm * 4), c, Math.sin(tm * 4) > .6); }
   else if (flash > 0) {
     if (type === 'arc') orb(g, 0, -.23 - lv * .04, .12, c, true);
     if (type === 'pulse') for (const y of [-.09, .09]) orb(g, .37 + lv * .03, y, .05, c, true);
     if (type === 'mortar') orb(g, .32, 0, .1, '#ffb070', true);
     if (type === 'rail') orb(g, .5 + lv * .05, 0, .06, c, true);
+    if (type === 'laser') orb(g, (34 + lv * 4) / 100, 0, .08, c, true);
   }
   g.restore();
 }
@@ -1226,6 +1314,19 @@ function paintAlien(g, type, phase) {
     cut(c, [-45,2, -1,21, 21,75, -46,42]);
     return;
   }
+  if (type === 'shade') {
+    // A hooded blade gliding low, two thin cloak tails behind it.
+    for (const d of [-1,1]) {
+      const y = d*22, end = y*1.4 + Math.sin(phase+d)*16;
+      cut(mid+'aa', [30,y-16, -60,y-6, -140,end, -50,y+14, 24,y+16]);
+      cut(light+'cc', [0,y-8, -64,y, -118,end, -56,y+6]);
+    }
+    shell(20,-10, [-80,10, -30,-58, 50,-70, 118,-6, 60,40, -20,44]);
+    cut(ink, [12,-38, 92,-22, 104,-2, 56,26, 22,4]);
+    visor(62,-8,60,'#d6fff6');
+    cut(light, [-30,-58, 50,-70, 40,-58, -20,-48]);
+    return;
+  }
   if (type === 'skitter') {
     legs(3,104);
     shell(-14,-16, [-122,-50, -23,-66, 68,-35, 105,6, 35,32, -62,14]);
@@ -1264,6 +1365,32 @@ function paintAlien(g, type, phase) {
     }
     shell(60,-16,[21,-34, 72,-44, 108,6, 80,43, 27,28]);
     visor(68,2,62,'#ffed62');
+  } else if (type === 'mender') {
+    legs(3,92);
+    // A round brood-nurse with a glowing cross-shaped gland and two feeler lamps.
+    shell(-14,-28,[-104,-4, -78,-70, -14,-92, 52,-62, 56,18, -40,40]);
+    g.save(); g.translate(-22,-30);
+    cut(ink,[-12,-40, 12,-40, 12,-12, 40,-12, 40,12, 12,12, 12,40, -12,40, -12,12, -40,12, -40,-12, -12,-12], ink, 6);
+    core(0,0,14+beat*3,'#ff8fd0');
+    cut('#ffe8f6',[-6,-30, 6,-30, 6,-6, 30,-6, 30,6, 6,6, 6,30, -6,30, -6,6, -30,6, -30,-6, -6,-6]);
+    g.restore();
+    shell(62,-14,[24,-36, 70,-48, 104,0, 80,38, 30,26]);
+    for (const d of [-1,1]) {
+      const tx = 96 + d*14, ty = -96 + beat*6*d;
+      g.beginPath(); g.moveTo(66,-40); g.quadraticCurveTo(84,-80, tx, ty); g.lineWidth = 6; g.strokeStyle = ink; g.stroke(); g.lineWidth = 3; g.strokeStyle = c; g.stroke();
+      core(tx,ty,7,'#ffd0ee');
+    }
+    visor(72,0,58,'#7dffb0');
+  } else if (type === 'aegis') {
+    legs(4,96);
+    // A squat walker carrying a shield emitter ring on its back.
+    shell(-20,-22,[-112,-6, -84,-74, -20,-96, 46,-70, 58,16, -50,44]);
+    g.beginPath(); g.ellipse(-30,-52,44,18,-.2,0,Math.PI*2); g.lineWidth = 10; g.strokeStyle = ink; g.stroke(); g.lineWidth = 5; g.strokeStyle = light; g.stroke();
+    core(-30,-70,12+beat*2,'#9fe0ff');
+    for (const x of [-80,-44,-8]) cut(c,[x,-8, x+18,-14, x+22,10, x+4,16]);
+    shell(66,-16,[26,-42, 76,-56, 112,-4, 90,38, 34,34]);
+    visor(74,-6,64,'#9fe0ff');
+    cut(light,[34,30, 90,16, 122,-30, 110,26, 58,50]);
   } else if (type === 'queen') {
     legs(4,110);
     shell(-53,-21,[-127,-39, -87,-82, -18,-62, 27,7, -48,55, -106,25]);
@@ -1297,7 +1424,7 @@ function paintAlien(g, type, phase) {
 // Each enemy then costs one image draw regardless of armour detail or zoom.
 const alienSheets = new Map();
 function alienArt(g, type, r, time, hit) {
-  const n = type === 'queen' ? 288 : type === 'brute' ? 208 : 160;
+  const n = type === 'queen' ? 288 : type === 'brute' || type === 'aegis' ? 208 : 160;
   if (!alienSheets.has(type)) {
     const sheet = document.createElement('canvas');
     sheet.width = n*8; sheet.height = n*2;
@@ -1312,9 +1439,9 @@ function alienArt(g, type, r, time, hit) {
     a.fillStyle = '#ffffffac'; a.fillRect(0,n,n*8,n);
     alienSheets.set(type,sheet);
   }
-  const rate = type === 'skitter' ? 26 : type === 'brute' || type === 'queen' ? 10 : 16;
+  const rate = type === 'skitter' ? 26 : type === 'brute' || type === 'queen' || type === 'aegis' ? 10 : 16;
   const frame = Math.floor(time*rate) % 8, size = 3.2*r;
-  const bob = Math.sin(time*rate*Math.PI/4) * r * (type === 'wraith' ? .14 : .045);
+  const bob = Math.sin(time*rate*Math.PI/4) * r * (type === 'wraith' || type === 'shade' ? .14 : .045);
   g.drawImage(alienSheets.get(type),frame*n,hit ? n : 0,n,n,-size/2,bob-size/2,size,size);
 }
 
@@ -1324,18 +1451,34 @@ function drawFoe(g, e, tm) {
   // ground shadow (flyers cast a soft one further below)
   if (e.fly) { g.fillStyle = '#00000038'; g.beginPath(); g.ellipse(0, r * 1.5, r * .9, r * .26, 0, 0, 6.283); g.fill(); }
   else { g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, r * .75, r * 1.05, r * .3, 0, 0, 6.283); g.fill(); }
-  if (e.phased) g.globalAlpha = .22 + Math.sin(tm * 30) * .06;
+  if (e.phased) g.globalAlpha = e.D.cloak ? .14 + Math.sin(tm * 5 + e.seed) * .05 : .22 + Math.sin(tm * 30) * .06;
   else if (e.type === 'wraith') g.globalAlpha = .92;
   g.scale(e.face || 1, 1); g.rotate(e.rot || 0);
   alienArt(g, e.type, r, k, e.hit > 0);
   g.restore();
   g.globalAlpha = 1;
+  if (e.sh > 0) {
+    // hex-glint energy bubble, brighter while it is strong
+    const f = e.sh / e.shMax, R = r * 1.35;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const q = g.createRadialGradient(e.x, e.y, R * .55, e.x, e.y, R); q.addColorStop(0, '#4fb6ff00'); q.addColorStop(1, '#4fb6ff' + (e.hit > 0 ? '99' : '55'));
+    g.fillStyle = q; g.beginPath(); g.arc(e.x, e.y, R, 0, 6.283); g.fill();
+    g.globalAlpha = .4 + .5 * f; g.strokeStyle = '#bfe8ff'; g.lineWidth = .025;
+    g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * 6.283 + tm * .6; g.lineTo(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R); } g.stroke();
+    g.restore();
+  }
+  if (e.D.cloak && !e.phased) { g.strokeStyle = '#b98cffaa'; g.lineWidth = .03; g.setLineDash([.08, .08]); g.beginPath(); g.arc(e.x, e.y, r * 1.25, tm * 2, tm * 2 + 6.283); g.stroke(); g.setLineDash([]); }
   if (e.slowT > 0) {
     g.fillStyle = 'rgba(159,208,255,.22)'; g.beginPath(); g.ellipse(e.x, e.y, r * 1.2, r * 1.05, 0, 0, 6.283); g.fill();
     g.fillStyle = '#e6f4ff';
     for (let i = 0; i < 3; i++) { const a = tm * 2 + i * 2.1 + e.seed; g.fillRect(e.x + Math.cos(a) * r - .025, e.y + Math.sin(a) * r * .8 - .025, .05, .05); }
   }
-  if (e.hp < e.max) {
+  if (e.sh > 0 && e.sh < e.shMax) {
+    const w = Math.max(.5, r * 2), y = e.y - r * 1.25 - .24;
+    g.fillStyle = '#05070fcc'; g.fillRect(e.x - w / 2 - .02, y - .02, w + .04, .08);
+    g.fillStyle = '#7fd0ff'; g.fillRect(e.x - w / 2, y, w * e.sh / e.shMax, .04);
+  }
+  if (e.hp < e.max && !(e.D.cloak && e.phased)) {
     const w = Math.max(.5, r * 2), f = Math.max(0, e.hp / e.max), y = e.y - r * 1.25 - .14;
     const hc = f > .5 ? NEON.mint : f > .25 ? NEON.gold : NEON.pink;
     g.fillStyle = '#05070fcc'; g.fillRect(e.x - w / 2 - .02, y - .02, w + .04, .1);
@@ -1391,7 +1534,7 @@ let hover = null;
 function drawEdgeArrows(g, tm) {
   const m = 12;
   for (const e of S.foes) {
-    if (e.d < 0) continue;
+    if (e.d < 0 || (e.D.cloak && e.phased)) continue;
     const x = e.x * TS - OX, y = e.y * TS - OY;
     if (x >= 0 && y >= 0 && x <= VW && y <= VH) continue;
     const cx = Math.max(m, Math.min(VW - m, x)), cy = Math.max(m, Math.min(VH - m, y)), a = Math.atan2(y - cy, x - cx);
@@ -1458,6 +1601,7 @@ function render() {
     const b = Math.min(1, (S.t - t.born) * 5 + .3); ctx.scale(b, b);
     drawTower(ctx, t.type, t.lv, t.ang, tm, t.flash);
     ctx.restore();
+    if (t.boost) { ctx.fillStyle = '#b98cff'; ctx.save(); ctx.translate(t.x + .34, t.y + .3); ctx.rotate(.785); ctx.fillRect(-.06, -.06, .12, .12); ctx.restore(); }
     if (canUp(t)) {
       const bob = Math.sin(tm * 5) * .04, pr = (tm * 1.2) % 1;
       ctx.strokeStyle = `rgba(182,255,59,${.7 * (1 - pr)})`; ctx.lineWidth = .05; ctx.beginPath(); ctx.arc(t.x, t.y, .42 + pr * .18, 0, 6.283); ctx.stroke();
@@ -1490,6 +1634,20 @@ function render() {
       ctx.fillStyle = s.c; ctx.shadowColor = s.c; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, .11, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
     }
   }
+  for (const t of S.towers) {
+    if (t.type === 'laser' && t.tg && !t.tg.dead) {
+      const h = t.heat || 0, e = t.tg, L = (34 + t.lv * 4) / 100, mx = t.x + Math.cos(t.ang) * L, my = t.y + Math.sin(t.ang) * L, jit = .7 + .3 * Math.sin(tm * 40 + t.gx);
+      ctx.strokeStyle = t.T.color; ctx.lineCap = 'round'; ctx.globalAlpha = .35 * jit; ctx.lineWidth = .08 + .14 * h;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(e.x, e.y); ctx.stroke();
+      ctx.globalAlpha = .9; ctx.lineWidth = .03 + .04 * h; ctx.strokeStyle = h > .8 ? '#ffffff' : '#ffb0b0'; ctx.stroke();
+      const q = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, .18 + .2 * h); q.addColorStop(0, '#ffffffcc'); q.addColorStop(.4, t.T.color + '99'); q.addColorStop(1, t.T.color + '00');
+      ctx.globalAlpha = jit; ctx.fillStyle = q; ctx.beginPath(); ctx.arc(e.x, e.y, .18 + .2 * h, 0, 6.283); ctx.fill();
+    } else if (t.type === 'beacon') {
+      const R = t.T.range[t.lv], f = (tm * .5 + t.gx * .13) % 1;
+      ctx.globalAlpha = .28 * (1 - f); ctx.strokeStyle = t.T.color; ctx.lineWidth = .03; ctx.beginPath(); ctx.arc(t.x, t.y, R * f, 0, 6.283); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
   // fx
   for (const f of S.fx) {
     const a = 1 - f.t / f.life;
@@ -1571,12 +1729,19 @@ function render() {
 /* ---------- UI ---------- */
 const $ = id => document.getElementById(id);
 const shop = $('shop');
-shop.innerHTML = ORDER.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i>${TOWERS[k].air ? '<u class="air" title="Hits flyers">✈</u>' : ''}<s></s></button>`).join('');
 function icon(c, type, lv) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width * .95, 0, 0, c.height * .95, c.width / 2, c.height * .52); drawTower(g, type, lv, -Math.PI / 4, 0, 0); }
-for (const b of shop.children) icon(b.querySelector('canvas'), b.dataset.k, 0);
+// the dock shows only the defenses this level allows
+let shopKey = '';
+function buildShop() {
+  const R = roster(); if (R.join() === shopKey) return; shopKey = R.join();
+  shop.innerHTML = R.map((k, i) => `<button class="card" data-k="${k}" title="${TOWERS[k].name} (${i + 1})"><canvas width="104" height="104"></canvas><b>${TOWERS[k].short}</b><i>${TOWERS[k].cost[0]}</i>${TOWERS[k].air ? '<u class="air" title="Hits flyers">✈</u>' : ''}<s></s></button>`).join('');
+  shop.style.gridTemplateColumns = `repeat(${R.length},minmax(0,1fr))`; shop.classList.toggle('many', R.length > 5);
+  for (const b of shop.children) icon(b.querySelector('canvas'), b.dataset.k, 0);
+}
 
 let lastKey = '', prevCash = -1;
 function refreshUI(force) {
+  if (force) buildShop();
   $('lives').textContent = S.lives; $('cash').textContent = S.cash; $('wv').textContent = S.wave + '/' + WAVES.length;
   if (S.cash > prevCash && prevCash >= 0) { const cb = $('cashbox'); cb.classList.remove('gain'); void cb.offsetWidth; cb.classList.add('gain'); }
   for (const b of shop.children) {
@@ -1598,31 +1763,34 @@ function refreshUI(force) {
   info.classList.toggle('on', !!t); if (t) info.classList.toggle('top', t.y * TS - OY > VH * .55);
   if (t) {
     const T = t.T, lv = t.lv, nx = lv < 2 ? lv + 1 : null;
-    const key = [t.gx, t.gy, lv, t.aim, S.cash >= (nx ? T.cost[nx] : 1e9)].join();
+    const key = [t.gx, t.gy, lv, t.aim, t.boost, S.cash >= (nx ? T.cost[nx] : 1e9)].join();
     if (key !== lastKey || force) {
       lastKey = key;
       icon($('iic'), t.type, lv);
       $('iname').textContent = T.name + ' · level ' + (lv + 1);
-      $('idesc').textContent = T.desc;
-      const st = [['Damage', T.dmg], ['Range', T.range], ['Reload', T.rate.map(r => r + 's')]];
+      $('idesc').textContent = T.desc + (t.boost ? ` Boosted +${Math.round(t.boost * 100)}% by a beacon.` : '');
+      const st = T.kind === 'boost' ? [['Boost', T.boost.map(v => '+' + Math.round(v * 100) + '%')], ['Range', T.range], ['Reveals', ['Shades', 'Shades', 'Shades']]]
+        : T.kind === 'laser' ? [['Dmg/s', T.dmg.map(v => Math.round(v * (1 + (t.boost || 0))))], ['Range', T.range], ['Heats to', T.heat.map(v => 'x' + v)]]
+        : [['Damage', T.dmg.map(v => Math.round(v * (1 + (t.boost || 0))))], ['Range', T.range], ['Reload', T.rate.map(r => r + 's')]];
       if (T.slow) st.push(['Slow', T.slow.map(v => Math.round(v * 100) + '%')]);
       if (T.chain) st.push(['Jumps', T.chain]);
       if (T.splash) st.push(['Blast', T.splash]);
-      st.push(['Flyers', T.air ? ['Yes', 'Yes', 'Yes'] : ['No', 'No', 'No']]);
+      if (T.kind !== 'boost') st.push(['Flyers', T.air ? ['Yes', 'Yes', 'Yes'] : ['No', 'No', 'No']]);
       $('stats').style.gridTemplateColumns = `repeat(${st.length},minmax(0,1fr))`;
       $('stats').innerHTML = st.map(([n, a]) => `<span>${n}<b>${a[lv]}${nx ? ` <em>→ ${a[nx]}</em>` : ''}</b></span>`).join('');
       const up = $('up');
       if (nx) { up.textContent = 'Upgrade · ' + T.cost[nx]; up.disabled = S.cash < T.cost[nx]; } else { up.textContent = 'Max level'; up.disabled = true; }
       up.classList.toggle('nudge', !learned && !!nx && S.cash >= T.cost[nx]);
       $('sell').textContent = 'Sell +' + Math.floor(t.spent * .7);
-      const aim = $('aim'); aim.textContent = AIM_LABEL[t.aim]; aim.disabled = T.kind === 'aura'; if (T.kind === 'aura') aim.textContent = 'Area';
+      const aim = $('aim'); aim.textContent = AIM_LABEL[t.aim]; aim.disabled = T.kind === 'aura' || T.kind === 'boost'; if (T.kind === 'aura' || T.kind === 'boost') aim.textContent = 'Area';
     }
   }
   // hint line: what to do next, the next wave and a tip. It sits at the bottom of the board,
   // hides itself after a few seconds, closes with a tap, and the same tip is never shown twice.
   let hk = '', hh = '';
   if (t) {}
-  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; hk = 'build:' + S.build + ':' + (need > 0); hh = `<b>${B.name}</b>: ${B.desc} ${B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
+  else if (S.build) { const B = TOWERS[S.build], need = B.cost[0] - S.cash; hk = 'build:' + S.build + ':' + (need > 0); hh = `<b>${B.name}</b>: ${B.desc} ${B.kind === 'boost' ? '' : B.air ? 'Hits flyers.' : 'Ground only.'} ` + (need > 0 ? `<b style="color:#ff8a8a">Need ${need} more credits.</b>` : 'Tap an empty tile to build.'); }
+  else if (S.wave === 0 && S.towers.length < 3 && tipsOn && roster().find(k => TIPS[k] && !tipsSeen.has(k))) { const k = roster().find(k => TIPS[k] && !tipsSeen.has(k)); hk = 'new:' + k; hh = '<b>' + TIPS[k].replace('New defense: ', 'New defense: </b>'); if (!hh.includes('</b>')) hh += '</b>'; hintTip = k; }
   else if (S.wave === 0 && !S.towers.length) { hk = 'first'; hh = 'Pick a defense, then tap a tile beside the road.'; }
   else if (!spawning() && S.wave < WAVES.length && !S.over) {
     const nx = WAVES[S.wave], types = nx.map(g => g[0]);
@@ -1631,7 +1799,7 @@ function refreshUI(force) {
   }
   else if (!learned && S.towers.some(canUp)) { hk = 'arrows'; hh = 'Defenses with a green arrow can be upgraded. Tap one.'; }
   if (!tipsOn && !hk.startsWith('build:')) hk = '';
-  if (hk !== hintKey) { hintKey = hk; hintAt = performance.now(); hintClosed = false; if (!hk.startsWith('wave:')) hintTip = null; }
+  if (hk !== hintKey) { hintKey = hk; hintAt = performance.now(); hintClosed = false; if (!hk.startsWith('wave:') && !hk.startsWith('new:')) hintTip = null; }
   const h = $('hint'), showH = hk && !hintClosed && performance.now() - hintAt < HINT_MS;
   if (showH) { if (h.dataset.k !== hk + hh.length) { h.dataset.k = hk + hh.length; h.innerHTML = '<span>' + hh + '</span><i aria-label="Close tip">✕</i>'; } h.hidden = false; }
   else { if (!h.hidden && hintTip) markTip(hintTip); h.hidden = true; h.dataset.k = ''; }
@@ -1707,7 +1875,7 @@ $('pz').onclick = () => { audioOn(); showOverlay('pause'); };
 addEventListener('keydown', ev => {
   if (!$('ov').hidden) { if (ev.key === 'Enter' || ev.key === ' ' || ((ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') && ovKind === 'pause')) { ev.preventDefault(); $('ovgo') && $('ovgo').click(); } return; }
   const n = parseInt(ev.key, 10);
-  if (n >= 1 && n <= 5) { const k = ORDER[n - 1]; S.sel = null; S.build = S.build === k ? null : k; }
+  if (n >= 1 && n <= roster().length) { const k = roster()[n - 1]; S.sel = null; S.build = S.build === k ? null : k; }
   else if (ev.key === ' ') { ev.preventDefault(); launch(); }
   else if (ev.key === 'Escape') { S.build = null; S.sel = null; }
   else if (ev.key === 'u' || ev.key === 'U') upgrade(S.sel);
@@ -1717,7 +1885,7 @@ addEventListener('keydown', ev => {
 });
 
 /* ---------- Run history (kept on this device) ---------- */
-const BALANCE = 'b5', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
+const BALANCE = 'b6', RUNS_KEY = 'dustline-runs', CUR_KEY = 'dustline-current';
 function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function snapshot(result) {
   const alive = {}; for (const t of S.towers) { const k = t.type + ' L' + (t.lv + 1); alive[k] = (alive[k] || 0) + 1; }
@@ -1748,10 +1916,11 @@ function resumeGame() {
   if (DIFFS[g.diff]) S.diff = g.diff;
   Object.assign(S, { wave: g.wave, cash: g.cash, lives: g.lives, kills: g.kills, t: g.t, started: g.started, built: g.built || {}, ups: g.ups || 0, leaks: g.leaks || {}, sold: g.sold || 0, timer: WAVE_GAP });
   for (const [type, x, y, lv, aim, spent] of g.towers) {
-    const T = TOWERS[type]; if (!T || !canBuild(x, y)) continue;
+    const T = TOWERS[type]; if (!T || !roster().includes(type) || !canBuild(x, y)) continue;
     const t = { type, T, lv, x: x + .5, y: y + .5, gx: x, gy: y, cd: 0, ang: -Math.PI / 2, spent, aim, flash: 0, born: -9 };
     S.towers.push(t); S.grid.set(x + ',' + y, t);
   }
+  boosts();
   pendingQuit = null; try { localStorage.removeItem(CUR_KEY); } catch (e) {}
   banner('Welcome back', 'Wave ' + (S.wave + 1) + ' of ' + WAVES.length + ' is next');
   $('ov').hidden = true; audioOn(); refreshUI(true);
@@ -1849,12 +2018,20 @@ const starTxt = n => '★'.repeat(n) + '<s>' + '★'.repeat(3 - n) + '</s>';
 function diffPicker() {
   return '<div class="diff" role="group" aria-label="Difficulty">' + Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" class="${k === DIFF ? 'on' : ''}" aria-pressed="${k === DIFF}">${d.name}</button>`).join('') + `</div><div class="diffnote">${DIFFS[DIFF].note}</div>`;
 }
+// the defenses and aliens a level brings that no earlier level had
+function newOn(i) {
+  const seen = new Set(), unitsOf = L => [...(L.towers || CLASSIC), ...L.waves.flat().map(g => g[0])];
+  for (let k = 0; k < i; k++) unitsOf(LEVELS[k]).forEach(u => seen.add(u));
+  return [...new Set(unitsOf(LEVELS[i]))].filter(u => !seen.has(u)).map(u => (TOWERS[u] || FOES[u]).name);
+}
+// the defenses a level leaves out, so players know before they start
+function missingOn(i) { const R = LEVELS[i].towers; return R ? ORDER.filter(k => !R.includes(k) && (CLASSIC.includes(k) || LEVELS.slice(0, i).some(L => (L.towers || []).includes(k)))).map(k => TOWERS[k].short) : []; }
 function levelList() {
   const p = loadProg(); let next = LEVELS.findIndex(L => !p.stars[L.id]);
   return diffPicker() + '<div class="lvls">' + LEVELS.map((L, i) => {
     const st = p.stars[L.id] || 0, open = unlocked(i), r = (p.diff || {})[L.id] || 0;
     const tag = r === 3 ? '<u class="hard">Hard</u>' : r === 1 ? '<u>Easy</u>' : '';
-    return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' data-locked="1"'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb : 'Beat ' + LEVELS[i - 1].name + ' to unlock, or tap to skip ahead'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) + tag : open ? '' : 'Locked'}</i></button>`;
+    return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' data-locked="1"'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb + (i && newOn(i).length ? ` <u class="new">New: ${newOn(i).join(', ')}.</u>` : '') + (missingOn(i).length ? ` No ${missingOn(i).join(' or ')} here.` : '') : 'Beat ' + LEVELS[i - 1].name + ' to unlock, or tap to skip ahead'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) + tag : open ? '' : 'Locked'}</i></button>`;
   }).join('') + '</div>';
 }
 function startLevel(i) { if (pendingQuit) { pushRun(pendingQuit); pendingQuit = null; } clearSave(); if (S && S.wave > 0 && !S.over) pushRun(snapshot('quit')); loadLevel(i); newGame(); resize(); $('ov').hidden = true; audioOn(); }
@@ -1867,7 +2044,7 @@ function showOverlay(kind) {
     const fresh = !Object.keys(loadProg().stars).length, sv = loadSave();
     const resumeBtn = sv ? `<button id="resume">Resume ${LEVELS.find(L => L.id === sv.id).name} · wave ${sv.wave + 1}</button>` : '';
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
-      <canvas id="lineup" width="720" height="200"></canvas>
+      <canvas id="lineup" width="720" height="380"></canvas>
       <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Pinch to zoom, drag to move the map, double-tap empty ground to zoom back out.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
       ${resumeBtn}${levelList()}${runsBtn}`;
     box.insertAdjacentHTML('afterbegin', '<button id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>');
@@ -1907,15 +2084,16 @@ function showOverlay(kind) {
 
 function drawLineup(tm) {
   const c = $('lineup'); if (!c || $('ov').hidden) return;
-  const g = c.getContext('2d'), ks = Object.keys(FOES), w = c.width / ks.length;
+  const g = c.getContext('2d'), ks = Object.keys(FOES), per = Math.ceil(ks.length / 2), w = c.width / per;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-  ks.forEach((k, i) => {
-    const D = FOES[k], sc = w * .55 / Math.max(.45, D.r * 1.6);
-    g.setTransform(sc, 0, 0, sc, w * i + w / 2, 95);
+  ks.forEach((k, j) => {
+    const i = j % per, row = Math.floor(j / per) * 180;
+    const D = FOES[k], sc = Math.min(w * .55, 110) / Math.max(.45, D.r * 1.6);
+    g.setTransform(sc, 0, 0, sc, w * i + w / 2, 90 + row);
     g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(0, D.r * .75, D.r * 1.05, D.r * .3, 0, 0, 6.283); g.fill();
     alienArt(g, k, D.r, tm + i, false);
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#b99aa6'; g.font = `600 ${Math.min(22, Math.floor(w / 5.6))}px 'Chakra Petch',system-ui,sans-serif`; g.textAlign = 'center';
-    g.fillText(D.name, w * i + w / 2, 188);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#b99aa6'; g.font = `600 ${Math.min(24, Math.floor(w / 5.2))}px 'Chakra Petch',system-ui,sans-serif`; g.textAlign = 'center';
+    g.fillText(D.name, w * i + w / 2, 172 + row);
   });
 }
 
@@ -1943,7 +2121,7 @@ requestAnimationFrame(frame);
 window.dustline = {
   saveGame, resumeGame,
   get S() { return S; }, get WAVES() { return WAVES; }, get ROAD() { return ROAD; }, get COLS() { return COLS; }, get ROWS() { return ROWS; },
-  get ROUTES() { return ROUTES; }, get SKY() { return SKY; }, get Z() { return Z; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
+  get ROUTES() { return ROUTES; }, get SKY() { return SKY; }, get Z() { return Z; }, get LEVEL() { return LEVEL; }, get ROSTER() { return roster(); }, LEVELS, TOWERS, FOES,
   load(i) { loadLevel(i); newGame(); resize(); }, setDifficulty(d) { setDiff(d); }, get DIFF() { return DIFF; }, DIFFS, setZoom, canBuild, step, build, launch, upgrade, sell, newGame
 };
 }

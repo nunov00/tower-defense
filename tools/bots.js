@@ -23,27 +23,48 @@
     return out.sort((a, b) => b.c - a.c);
   }
 
+  // a beacon is worth most where it reaches many defenses (and covers road, to reveal shades)
+  function beaconSpots() {
+    const R = D.TOWERS.beacon.range[0], road = coverage('beacon');
+    return road.map(t => ({ ...t, c: t.c + 12 * D.S.towers.filter(o => o.type !== 'beacon' && (o.x - t.x - .5) ** 2 + (o.y - t.y - .5) ** 2 <= R * R).length })).sort((a, b) => b.c - a.c);
+  }
+  // fit a bot's build order to the defenses this level allows: swap missing ones for the nearest
+  // equivalent, and work in lasers and beacons where the level has them
+  const SUB = { rail: ['laser', 'arc'], mortar: ['arc', 'pulse'], frost: ['mortar', 'pulse'], arc: ['pulse'], pulse: ['arc'], laser: ['rail', 'arc'] };
+  function plan(seq, extras) {
+    const R = D.ROSTER, has = t => R.includes(t);
+    let s = seq.map(t => has(t) ? t : (SUB[t] || []).find(has)).filter(Boolean);
+    // lasers and beacons are extras on top of the classic mix (a beacon also goes up just before the first shades, see act)
+    if (extras && has('laser')) s.push('laser', 'laser');
+    if (extras === 'all' && has('beacon')) s.push('beacon');
+    return s;
+  }
+
   const BOTS = {
-    // mixes all five defenses, keeps upgrading, picks the best tiles
-    planner: { seq: ['pulse', 'frost', 'pulse', 'arc', 'mortar', 'rail', 'arc', 'rail', 'mortar', 'frost', 'rail', 'arc', 'rail', 'mortar'], upgrades: true, every: .5, pick: 'best' },
+    // mixes every defense the level allows, keeps upgrading, picks the best tiles
+    planner: { seq: ['pulse', 'frost', 'pulse', 'arc', 'mortar', 'rail', 'arc', 'rail', 'mortar', 'frost', 'rail', 'arc', 'rail', 'mortar'], upgrades: true, every: .5, pick: 'best', extras: 'all' },
     // the "lots of level 1 turrets" style: pulse and rail only, never upgrades
     spammer: { seq: ['pulse', 'pulse', 'rail'], upgrades: false, every: .5, pick: 'best' },
     // slow and sloppy: acts every 6 seconds, picks a random decent tile
-    casual: { seq: ['pulse', 'frost', 'pulse', 'arc', 'rail', 'mortar', 'pulse', 'rail', 'arc', 'mortar'], upgrades: true, every: 6, pick: 'loose' }
+    casual: { seq: ['pulse', 'frost', 'pulse', 'arc', 'rail', 'mortar', 'pulse', 'rail', 'arc', 'mortar'], upgrades: true, every: 6, pick: 'loose', extras: 'laser' }
   };
 
   function act(bot, rnd, state) {
-    const S = D.S, want = state.i % bot.seq.length, type = bot.seq[want];
+    const S = D.S, seq = state.seq || (state.seq = plan(bot.seq, bot.extras));
+    // shades are cloaked: a planning player puts up a beacon before the first wave that brings them
+    const shadeSoon = bot.extras && D.ROSTER.includes('beacon') && [S.wave - 1, S.wave].some(w => D.WAVES[w] && D.WAVES[w].some(g => g[0] === 'shade'));
+    const early = shadeSoon && !S.towers.some(t => t.type === 'beacon');
+    const type = early ? 'beacon' : seq[state.i % seq.length];
     const needTowers = 3 + .7 * S.wave;
     const ups = bot.upgrades ? S.towers.filter(t => t.lv < 2).sort((a, b) => a.lv - b.lv || a.T.cost[a.lv + 1] - b.T.cost[b.lv + 1]) : [];
-    if (bot.upgrades && S.towers.length >= needTowers && ups.length) {
+    if (bot.upgrades && !early && S.towers.length >= needTowers && ups.length) {
       const t = ups[0]; if (S.cash >= t.T.cost[t.lv + 1]) { D.upgrade(t); return true; } return false;
     }
     if (S.cash < D.TOWERS[type].cost[0]) return false;
-    const tiles = coverage(type).filter(t => t.c > 0); if (!tiles.length) return false;
+    const tiles = (type === 'beacon' ? beaconSpots() : coverage(type)).filter(t => t.c > 0); if (!tiles.length) return false;
     const pool = bot.pick === 'best' ? tiles.slice(0, 1) : tiles.slice(0, Math.max(1, Math.ceil(tiles.length * .4)));
     const tile = pool[Math.floor(rnd() * pool.length)];
-    if (D.build(type, tile.x, tile.y)) { state.i++; return true; }
+    if (D.build(type, tile.x, tile.y)) { if (!early) state.i++; return true; }
     return false;
   }
 
