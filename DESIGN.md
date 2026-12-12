@@ -46,6 +46,10 @@ Each defense has three levels. Upgrades raise damage and range. Selling refunds 
 | Arc coil | 120 / 100 / 150 | Crowd control | Lightning that jumps between 3 / 4 / 6 aliens, weaker on each hop |
 | Nova mortar | 130 / 110 / 170 | Area damage | Slow arcing shells that blast groups; fast aliens can dodge them |
 | Rail lance | 150 / 120 / 190 | Heavy hitter | Very long range, huge hits that ignore armor |
+| Laser prism | 140 / 110 / 170 | Tank melter | A steady beam that locks on to one alien. Its damage climbs from 1x to 3x / 3.5x / 4x over 2.5 seconds while it holds the same target, then resets when it switches. Ignores armor, hits flyers |
+| Beacon | 100 / 90 / 140 | Support | No attack. Defenses in its range deal +25% / +35% / +50% damage (boosts don't stack: a defense takes the strongest beacon near it) and cloaked Shades in its range become visible |
+
+**Defenses per level:** each level can list the defenses it allows (`towers` in its LEVELS entry); the dock shows only those. Levels without a list get the classic five (pulse, frost, arc, mortar, rail). Rust Flats and Crater Spiral keep the classic five. The laser arrives in Twin Canyons, the beacon in Dust Sea. Some levels leave one or two defenses out to make the map its own puzzle (Glass Run has no rail or beacon, Ochre Drift no laser). The level list says what is new on a level and what it leaves out, and the first time a player meets a new defense the hint line introduces it.
 
 **Flyers:** pulse turrets, arc coils and rail lances can hit flying aliens (marked with a small ✈ on their dock card and a "Flyers: Yes" stat). Frost spires and mortars are ground only.
 
@@ -62,6 +66,11 @@ Each attacking defense can be set to aim at the **first** alien on the road, the
 | Wraith | low-medium | fast | Phases out for a moment every few seconds and cannot be targeted, though splash and frost still touch it | 9 | 1 |
 | Skyray | low (40 base) | slow | Flies: skips the road and glides along its own dotted sky route from the rift straight to the dome. Only pulse, arc and rail can hit it | 6 | 1 |
 | Hive queen | huge (1500 base) | very slow | Armored boss that keeps birthing skitters as she walks | 150 | 10 |
+| Mender | medium (110) | medium-slow | Every 2.5 s heals the aliens around it (and itself) by 5% of their health; one alien takes at most one heal every 2 s, so menders don't stack | 9 | 1 |
+| Aegis | medium (100) plus a 120 shield | slow | The blue shield bubble soaks up every hit before health. One arc coil zap pops the whole shield | 12 | 2 |
+| Shade | low (75) | fast | Cloaked: defenses can't aim at it unless a beacon is in range. Frost auras and mortar blasts still hit it, like a phased wraith | 8 | 1 |
+
+New aliens come in gradually: menders from Twin Canyons, aegis from Ember Narrows, shades from Dust Sea (where the beacon arrives). Rust Flats and Crater Spiral have none of them.
 
 Health grows slowly in the first waves and faster later on: a wave 4 alien has about 1.3x its base health, wave 8 about 1.8x and wave 12 about 2.5x. The opening is meant to be forgiving and the finale tough.
 
@@ -103,7 +112,7 @@ Skyrays first show up in the late waves of Rust Flats (a small group in wave 8 a
 - The speed button (fast-forward icon plus 1x, 2x or 3x) cycles between normal, double and triple speed and glows when the game is sped up. Until a player has used it once, it pulses during a wave with a "Tap to speed up" bubble. Pause anytime.
 - Hints and tips sit at the bottom of the board, close with a tap (or their ✕), and hide on their own after 6 seconds. A tip that has been seen once is not shown again. The pause menu has a "Show tips" switch; turning it back on brings the tips back. Build-mode hints (cost, "Need N more credits") still show with tips off.
 - Progress (stars) is kept per browser: Safari, the home-screen app and each device have their own copy, and deleting the home-screen app deletes its copy. "Transfer progress" (in Settings, the gear at the top of the level screen) shows a DUST- code (stars, skipped-ahead levels, learned flags) that can be copied and loaded elsewhere; loading merges and keeps the best stars. Locked levels can be tapped to skip ahead.
-- Desktop shortcuts: keys 1 to 5 pick a defense, Space launches the next wave, U upgrades, Esc cancels, P pauses.
+- Desktop shortcuts: keys 1 to 7 pick a defense (in dock order), Space launches the next wave, U upgrades, Esc cancels, P pauses.
 
 ## Sound and music
 
@@ -121,17 +130,16 @@ Night on a rust moon. Deep maroon ground with dust and craters, a pale dusty roa
 
 - More maps, including ones with two entrances
 - Endless mode after wave 12, and a best-score board
-- A sixth defense that boosts its neighbours
 - Saved progress and star ratings per map
 
 ## Run history
 
-Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b5`) so data from different tunings can be told apart.
+Every attempt is saved in the player's browser: when it started, whether it was won, lost or left unfinished, the wave reached, lives left, kills, time played, which defenses were built and upgraded, and how many lives each alien type took. "Your runs" on the start and end screens lists them with a summary, and "Copy all runs" copies the full data as JSON so it can be shared to help tune the balance. Each record carries a balance tag (currently `b6`) so data from different tunings can be told apart.
 
 ## Counter tips
 
-Between waves the hint line names what is coming and gives one tip for the toughest alien in it: rail lances for armored brutes and the queen, frost and mortars for wraiths (they still hit phased wraiths), arc coils and mortars for skitter swarms and splitters. If a player has six or more defenses and has never upgraded, the tip points out that an upgrade roughly doubles a defense's power for less than a new one.
+Between waves the hint line names what is coming and gives one tip for the toughest alien in it: rail lances for armored brutes and the queen, frost and mortars for wraiths (they still hit phased wraiths), arc coils and mortars for skitter swarms and splitters, aim: strong for menders, arc coils for aegis shields and beacons for shades. If a player has six or more defenses and has never upgraded, the tip points out that an upgrade roughly doubles a defense's power for less than a new one.
 
 ## Balance testing
 
-`tools/sim.js` plays every level with three test players and prints the results (`node tools/sim.js [level] [runs]`, needs Playwright). The players live in `tools/bots.js`: a planner that mixes all five defenses and upgrades, a spammer that only builds level 1 pulse turrets and rail lances, and a slow, sloppy casual player. Targets: everyone wins level 1; difficulty then rises so the spammer stops winning from level 3, and the casual player usually loses the last level while the planner still wins it.
+`tools/sim.js` plays every level with three test players and prints the results (`node tools/sim.js [level] [runs]`, needs Playwright). The players live in `tools/bots.js`: a planner that mixes every defense the level allows and upgrades, a spammer that only builds level 1 pulse turrets and rail lances, and a slow, sloppy casual player. On levels that leave a defense out, the bots swap it for the closest one allowed (rail → laser, mortar → arc and so on). The planner and casual player add lasers after their classic mix, the planner also adds a beacon, and both put up a beacon just before the first wave with shades. Targets: everyone wins level 1; difficulty then rises so the spammer stops winning from level 3, and the casual player usually loses the last level while the planner still wins it.

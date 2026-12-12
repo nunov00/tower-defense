@@ -52,15 +52,15 @@ function makePath(r, cols, rows) {
 }
 
 // Threat of one alien, roughly how much defense it takes to stop it.
-const THREAT = { drone: 1, skitter: .55, brute: 4, splitter: 3, wraith: 1.8, skyray: 1, queen: 22 };
-const UNLOCK = { drone: 1, skitter: 2, brute: 3, splitter: 5, skyray: 4, wraith: 6, queen: 10 };
-const GAP = { drone: 1.1, skitter: .45, brute: 2, splitter: 1.5, wraith: 1, skyray: 1.3, queen: 12 };
+const THREAT = { drone: 1, skitter: .55, brute: 4, splitter: 3, wraith: 1.8, skyray: 1, queen: 22, mender: 2.2, aegis: 2.6, shade: 1.5 };
+const UNLOCK = { drone: 1, skitter: 2, brute: 3, splitter: 5, skyray: 4, wraith: 6, queen: 10, mender: 5, aegis: 6, shade: 7 };
+const GAP = { drone: 1.1, skitter: .45, brute: 2, splitter: 1.5, wraith: 1, skyray: 1.3, queen: 12, mender: 1.8, aegis: 2, shade: 1.1 };
 const THEMES = {
-  swarm: { skyray: 1, skitter: 3, splitter: 2, drone: 1, brute: .5, wraith: .5, queen: .5, blurb: 'Swarms of skitters and splitters. Arc coils and mortars shine here.' },
-  armored: { skyray: .5, brute: 3, drone: 1, skitter: 1, splitter: 1, wraith: .5, queen: 1, blurb: 'Armored brutes in force. Bring rail lances and frost.' },
-  phantom: { skyray: 1.5, wraith: 3, drone: 1, skitter: 1, brute: 1, splitter: .5, queen: .5, blurb: 'Wraiths fade in and out. Frost spires and mortars still hit them.' },
-  hive: { skyray: 1, queen: 2, skitter: 2, splitter: 1, drone: 1, brute: 1, wraith: 1, blurb: 'The hive stirs. Expect more than one queen.' },
-  mixed: { skyray: 1, drone: 1, skitter: 1, brute: 1, splitter: 1, wraith: 1, queen: 1, blurb: 'A bit of everything. Keep a balanced defense.' }
+  swarm: { skyray: 1, skitter: 3, splitter: 2, drone: 1, brute: .5, wraith: .5, queen: .5, mender: .5, aegis: .3, shade: .3, blurb: 'Swarms of skitters and splitters. Arc coils and mortars shine here.' },
+  armored: { skyray: .5, brute: 3, drone: 1, skitter: 1, splitter: 1, wraith: .5, queen: 1, mender: 1, aegis: 2, shade: .3, blurb: 'Armored brutes in force. Bring rail lances and frost.' },
+  phantom: { skyray: 1.5, wraith: 3, drone: 1, skitter: 1, brute: 1, splitter: .5, queen: .5, mender: .5, aegis: .5, shade: 2.5, blurb: 'Wraiths and cloaked shades. Beacons reveal shades; frost and mortars hit them anyway.' },
+  hive: { skyray: 1, queen: 2, skitter: 2, splitter: 1, drone: 1, brute: 1, wraith: 1, mender: 1, aegis: .5, shade: .5, blurb: 'The hive stirs. Expect more than one queen.' },
+  mixed: { skyray: 1, drone: 1, skitter: 1, brute: 1, splitter: 1, wraith: 1, queen: 1, mender: 1, aegis: 1, shade: 1, blurb: 'A bit of everything. Keep a balanced defense.' }
 };
 // ground and road colours, picked per level
 const PALETTES = [
@@ -109,6 +109,18 @@ function makeWaves(r, theme, k, roads = 1, nWaves = 12) {
   return waves;
 }
 
+// Which defenses the level allows. Pulse and arc always stay (the weak test players need pulse,
+// and arc is the answer to aegis shields); a beacon stays whenever shades come, since it reveals them.
+// Up to two of the others are left out, so each day asks for a slightly different defense.
+const ALL_TOWERS = ['pulse', 'frost', 'arc', 'mortar', 'rail', 'laser', 'beacon'];
+function makeRoster(r, waves) {
+  const shades = waves.some(w => w.some(g => g[0] === 'shade'));
+  const optional = ['frost', 'mortar', 'rail', 'laser'].concat(shades ? [] : ['beacon']);
+  const drop = new Set(); const n = Math.floor(r() * 3);
+  while (drop.size < n) drop.add(pick(r, optional));
+  return ALL_TOWERS.filter(t => !drop.has(t));
+}
+
 function gen(seed, o = {}) {
   const cols = o.cols || 9, rows = o.rows || 12, r = rng(seed);
   const theme = o.theme || pick(r, Object.keys(THEMES));
@@ -122,8 +134,9 @@ function gen(seed, o = {}) {
   const waves = makeWaves(rng(seed * 31 + 7), theme, o.k || 1, paths.length, nWaves);
   const id = name.toLowerCase().replace(/[^a-z]+/g, '-');
   const pal = pick(r, PALETTES);
+  const towers = o.towers || makeRoster(rng(seed * 17 + 3), waves);
   const blurb = (layout === 'pincer' ? 'Two roads curl in from opposite edges to a dome in the middle. ' : '') + THEMES[theme].blurb;
-  return { id, name, blurb, cols: C, rows: R, cash: big ? 460 : 340, lives: 20, hp: o.hp || 1.6,
+  return { id, name, blurb, cols: C, rows: R, cash: big ? 460 : 340, lives: 20, hp: o.hp || 1.6, towers,
     theme: { crystal: pal.crystal, ground: pal.ground, road: pal.road }, paths, waves };
 }
 module.exports = { gen, THEMES };
