@@ -7,8 +7,12 @@ Run it by hand with:
 
     node tools/daily-level/daily.cjs [YYYYMMDD] [--dry]
 
-It generates a map and waves from the date (gen.cjs), then raises the aliens' toughness
-step by step until the level passes the checks in validate.cjs, and appends it to the
+It generates a map and waves from the date (gen.cjs): half the days a two-road "pincer" on an
+11x15 board (roads from the top and bottom edges curl into a dome in the middle), otherwise one
+long road on 9x12 or 11x15. Waves use every alien, including flying Skyrays, and on two-road maps
+groups are sent down a chosen road. It then raises the aliens' toughness step by step until the
+level fails as too hard, keeps the hardest version that passed with a margin (every casual win
+keeps at least 5 lives), and appends it to the
 LEVELS list in index.html (between the LEVELS:BEGIN and LEVELS:END markers). With --dry it
 only prints the result. If no candidate passes, it changes nothing and exits with an error.
 

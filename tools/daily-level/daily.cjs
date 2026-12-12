@@ -34,17 +34,28 @@ function insert(L) { return src.replace(END, m => ',\n' + fmt(L) + m); }
     const n = await p.evaluate(() => window.dustline.LEVELS.length);
     return validate(p, n - 1);
   }
+  // Raise toughness step by step until the level fails as too hard, and keep the hardest one
+  // that still passed with a margin: every casual win keeps at least 5 lives. This lands levels
+  // near the top of the allowed range (around Tidal Lock) instead of at the easy end.
+  const comfy = v => v.games.casual.every(x => typeof x !== 'number' || x >= 5);
   let chosen = null;
   for (let attempt = 0; attempt < 6 && !chosen; attempt++) {
-    const seed = today * 10 + attempt;
-    for (let hp = 1.2; hp <= 3.61; hp += .2) {
-      const k = 1.2, L = gen(seed, { k, hp: +hp.toFixed(2), taken });
+    const seed = today * 10 + attempt; let last = null;
+    // if even the gentlest toughness is too hard, retry the same map with fewer aliens
+    for (const k of [1.2, 1, .8]) {
+    let first = true;
+    for (let hp = 1.2; hp <= 3.61; hp += .15) {
+      const L = gen(seed, { k, hp: +hp.toFixed(2), taken });
       L.daily = String(today).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
       const v = await check(insert(L));
-      console.log(`${L.name} toughness=${L.hp} ${v.pass ? 'PASS' : 'fail'} ${JSON.stringify(v.games)}`);
-      if (v.pass) { chosen = { L, v }; break; }
-      if (v.tooHard.length) break; // harder won't help, try another map
+      console.log(`${L.name} ${L.cols}x${L.rows} roads=${L.paths.length} aliens=${k} toughness=${L.hp} ${v.pass ? 'PASS' : 'fail'} ${JSON.stringify(v.games)}`);
+      if (v.pass && comfy(v)) last = { L, v };
+      if (v.tooHard.length) break;
+      first = false;
     }
+    if (last || !first) break;
+    }
+    chosen = last;
   }
   if (!chosen) { console.log('RESULT FAIL no candidate passed'); process.exitCode = 1; await b.close(); return; }
   // final check on the real file
