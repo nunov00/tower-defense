@@ -31,6 +31,7 @@ function insert(L) { return src.replace(END, m => ',\n' + fmt(L) + m); }
     fs.writeFileSync(tmp, html); await p.goto('file://' + tmp);
     await p.addScriptTag({ path: path.join(ROOT, 'tools/bots.js') });
     await p.addScriptTag({ path: path.join(__dirname, 'bots.js') });
+    await p.evaluate(() => window.dustline.setDifficulty && window.dustline.setDifficulty('normal')); // levels are judged on Normal
     const n = await p.evaluate(() => window.dustline.LEVELS.length);
     return validate(p, n - 1);
   }

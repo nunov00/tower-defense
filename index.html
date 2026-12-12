@@ -156,6 +156,10 @@ body{background:radial-gradient(120% 70% at 50% 0%,#15143c 0%,var(--bg) 62%)}
 #ov button.alt,#ov .row #bk{background:var(--panel2);border-color:var(--line);box-shadow:none;text-shadow:none;color:var(--ink)}
 #ov .lv{box-shadow:none;text-shadow:none;color:var(--ink)}
 #ov .lv.next{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset,0 0 14px #3dffb533}
+#ov .diff{display:flex;gap:6px;margin:10px 0 2px}#ov .diff button{flex:1;margin:0;min-height:44px;font-size:15px;background:var(--panel2);border-color:var(--line);box-shadow:none;text-shadow:none;color:var(--dim)}
+#ov .diff button.on{color:var(--ink);border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}
+#ov .diffnote{font-size:13px;color:var(--dim);margin:2px 0 8px;min-height:1.3em}
+#ov .lv i u{display:block;text-decoration:none;font-size:11px;letter-spacing:1px;text-transform:uppercase;text-align:right;color:var(--dim)}#ov .lv i u.hard{color:var(--gold)}
 #ov .lv b{color:var(--cyan);text-shadow:0 0 8px #27d8ff88}
 .stars{text-shadow:0 0 14px #ffd23a88}.stars s{color:#1f2a48;text-shadow:none}
 #pausetag{text-shadow:0 0 14px var(--cyan),0 2px 12px #000}
@@ -495,7 +499,15 @@ const FOES = {
 const WAVE_GAP = 15, EARLY_BONUS = 15;
 // gentle early, steeper late: wave 1 = 1x, wave 4 = 1.3x, wave 8 = 1.8x, wave 12 = 2.5x
 // a level's extra toughness (LV.hp) phases in over its first 6 waves, so every level opens gently
-const hpScale = w => (1 + .08 * (w - 1) + .005 * (w - 1) ** 2) * (1 + (LV.hp - 1) * Math.min(1, (w - 1) / 6));
+// difficulty the player picks on the level list: scales alien health and starting credits
+const DIFFS = {
+  easy: { name: 'Easy', hp: .7, cash: 1.25, rank: 1, note: 'Weaker aliens and extra credits. Relax and learn the map.' },
+  normal: { name: 'Normal', hp: 1, cash: 1, rank: 2, note: 'The level as designed.' },
+  hard: { name: 'Hard', hp: 1.2, cash: 1, rank: 3, note: 'Tougher aliens. For players who have beaten it already.' }
+};
+let DIFF = 'normal'; try { const d = localStorage.getItem('dustline-diff'); if (DIFFS[d]) DIFF = d; } catch (e) {}
+const diffOf = () => DIFFS[(S && S.diff) || DIFF] || DIFFS.normal;
+const hpScale = w => (1 + .08 * (w - 1) + .005 * (w - 1) ** 2) * (1 + (LV.hp - 1) * Math.min(1, (w - 1) / 6)) * diffOf().hp;
 const TIP_ORDER = ['skyray', 'queen', 'wraith', 'brute', 'splitter', 'skitter', 'drone'];
 const TIPS = {
   drone: 'pulse turrets make short work of drones.',
@@ -600,7 +612,7 @@ document.addEventListener('visibilitychange', () => { if (!ac) return; if (docum
 /* ---------- State ---------- */
 let S;
 function newGame() {
-  S = { level: LEVEL, cash: LV.cash, lives: LV.lives, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], decals: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
+  S = { level: LEVEL, diff: DIFF, cash: Math.round(LV.cash * (DIFFS[DIFF] || DIFFS.normal).cash), lives: LV.lives, wave: 0, towers: [], grid: new Map(), foes: [], shots: [], fx: [], texts: [], decals: [], spawners: [], timer: null, speed: 1, paused: false, over: false, won: false, t: 0, sel: null, build: null, kills: 0, built: {}, ups: 0, leaks: {}, sold: 0, shake: 0, hurtFlash: 0 };
   S.started = null;
   refreshUI(true);
 }
@@ -1707,7 +1719,7 @@ function stamp() { const d = new Date(), z = n => String(n).padStart(2, '0'); re
 function snapshot(result) {
   const alive = {}; for (const t of S.towers) { const k = t.type + ' L' + (t.lv + 1); alive[k] = (alive[k] || 0) + 1; }
   const worst = Object.entries(S.leaks).sort((a, b) => b[1] - a[1])[0];
-  return { when: S.started, balance: BALANCE, level: LV.name, result, wave: S.wave, lives: S.lives, kills: S.kills, minutes: +(S.t / 60).toFixed(1), cashLeft: S.cash, built: S.built, upgrades: S.ups, sold: S.sold, finalDefenses: alive, livesLostTo: S.leaks, lostMostTo: worst ? FOES[worst[0]].name : null };
+  return { when: S.started, balance: BALANCE, level: LV.name, difficulty: diffOf().name, result, wave: S.wave, lives: S.lives, kills: S.kills, minutes: +(S.t / 60).toFixed(1), cashLeft: S.cash, built: S.built, upgrades: S.ups, sold: S.sold, finalDefenses: alive, livesLostTo: S.leaks, lostMostTo: worst ? FOES[worst[0]].name : null };
 }
 function loadRuns() { try { return JSON.parse(localStorage.getItem(RUNS_KEY)) || []; } catch (e) { return []; } }
 function pushRun(r) { try { const a = loadRuns(); a.push(r); localStorage.setItem(RUNS_KEY, JSON.stringify(a.slice(-200))); localStorage.removeItem(CUR_KEY); } catch (e) {} }
@@ -1721,7 +1733,7 @@ let pendingQuit = null; try { pendingQuit = JSON.parse(localStorage.getItem(CUR_
 const SAVE_KEY = 'dustline-save';
 function saveGame() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ id: LV.id, wave: S.wave, cash: S.cash, lives: S.lives, kills: S.kills, t: S.t, started: S.started, built: S.built, ups: S.ups, leaks: S.leaks, sold: S.sold,
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ id: LV.id, diff: S.diff, wave: S.wave, cash: S.cash, lives: S.lives, kills: S.kills, t: S.t, started: S.started, built: S.built, ups: S.ups, leaks: S.leaks, sold: S.sold,
       towers: S.towers.map(t => [t.type, t.gx, t.gy, t.lv, t.aim, t.spent]) }));
   } catch (e) {}
 }
@@ -1730,6 +1742,7 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 function resumeGame() {
   const g = loadSave(); if (!g) return;
   loadLevel(LEVELS.findIndex(L => L.id === g.id)); newGame(); resize();
+  if (DIFFS[g.diff]) S.diff = g.diff;
   Object.assign(S, { wave: g.wave, cash: g.cash, lives: g.lives, kills: g.kills, t: g.t, started: g.started, built: g.built || {}, ups: g.ups || 0, leaks: g.leaks || {}, sold: g.sold || 0, timer: WAVE_GAP });
   for (const [type, x, y, lv, aim, spent] of g.towers) {
     const T = TOWERS[type]; if (!T || !canBuild(x, y)) continue;
@@ -1766,6 +1779,9 @@ const PROG_KEY = 'dustline-progress';
 function loadProg() { try { return JSON.parse(localStorage.getItem(PROG_KEY)) || { stars: {} }; } catch (e) { return { stars: {} }; } }
 function starsFor(lives, max) { return lives >= max * .9 ? 3 : lives >= max * .5 ? 2 : 1; }
 function saveStars(id, n) { try { const p = loadProg(); if ((p.stars[id] || 0) < n) p.stars[id] = n; localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
+// best difficulty each level was beaten on (1 easy, 2 normal, 3 hard)
+function saveBeat(id, rank) { try { const p = loadProg(); p.diff = p.diff || {}; if ((p.diff[id] || 0) < rank) p.diff[id] = rank; localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
+function setDiff(d) { if (!DIFFS[d]) return; DIFF = d; try { localStorage.setItem('dustline-diff', d); } catch (e) {} }
 // players who beat Rust Flats before levels existed keep that win
 try { if (+localStorage.getItem('dustline-best') >= 12 && !loadProg().stars['rust-flats']) saveStars('rust-flats', 1); } catch (e) {}
 const unlocked = i => { const p = loadProg(); return i === 0 || (p.stars[LEVELS[i - 1].id] || 0) > 0 || !!(p.open && p.open[LEVELS[i].id]); };
@@ -1775,10 +1791,10 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 /* Transfer code: progress lives in each browser separately (Safari, the home-screen app and other
    devices each have their own), and deleting the home-screen app deletes its copy. The code carries
    stars, skipped-ahead levels and the "already learned" flags, and loading it merges (best stars win). */
-const XFER_FLAGS = ['dustline-upgraded', 'dustline-sped', 'dustline-tips', 'dustline-muted', 'dustline-music'];
+const XFER_FLAGS = ['dustline-upgraded', 'dustline-sped', 'dustline-tips', 'dustline-muted', 'dustline-music', 'dustline-diff'];
 function exportCode() {
   const p = loadProg(), f = {}; try { for (const k of XFER_FLAGS) { const v = localStorage.getItem(k); if (v != null) f[k] = v; } } catch (e) {}
-  const json = JSON.stringify({ v: 1, s: p.stars, o: p.open || {}, f });
+  const json = JSON.stringify({ v: 1, s: p.stars, o: p.open || {}, d: p.diff || {}, f });
   return 'DUST-' + btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
 }
 function importCode(code) {
@@ -1788,9 +1804,11 @@ function importCode(code) {
     const p = loadProg(); p.open = p.open || {};
     for (const [id, n] of Object.entries(d.s)) if (+n > (p.stars[id] || 0)) p.stars[id] = Math.min(3, +n);
     for (const id of Object.keys(d.o || {})) p.open[id] = 1;
+    p.diff = p.diff || {}; for (const [id, r] of Object.entries(d.d || {})) if (+r > (p.diff[id] || 0)) p.diff[id] = Math.min(3, +r);
     localStorage.setItem(PROG_KEY, JSON.stringify(p));
     for (const [k, v] of Object.entries(d.f || {})) if (XFER_FLAGS.includes(k)) localStorage.setItem(k, v);
     if (d.f && d.f['dustline-upgraded'] === '1') learned = true;
+    if (d.f && DIFFS[d.f['dustline-diff']]) DIFF = d.f['dustline-diff'];
     if (d.f && d.f['dustline-sped'] === '1') spedUp = true;
     return true;
   } catch (e) { return false; }
@@ -1815,11 +1833,15 @@ function askUnlock(i, back) {
   $('xback').onclick = back;
 }
 const starTxt = n => '★'.repeat(n) + '<s>' + '★'.repeat(3 - n) + '</s>';
+function diffPicker() {
+  return '<div class="diff" role="group" aria-label="Difficulty">' + Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" class="${k === DIFF ? 'on' : ''}" aria-pressed="${k === DIFF}">${d.name}</button>`).join('') + `</div><div class="diffnote">${DIFFS[DIFF].note}</div>`;
+}
 function levelList() {
   const p = loadProg(); let next = LEVELS.findIndex(L => !p.stars[L.id]);
-  return '<div class="lvls">' + LEVELS.map((L, i) => {
-    const st = p.stars[L.id] || 0, open = unlocked(i);
-    return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' data-locked="1"'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb : 'Beat ' + LEVELS[i - 1].name + ' to unlock, or tap to skip ahead'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) : open ? '' : 'Locked'}</i></button>`;
+  return diffPicker() + '<div class="lvls">' + LEVELS.map((L, i) => {
+    const st = p.stars[L.id] || 0, open = unlocked(i), r = (p.diff || {})[L.id] || 0;
+    const tag = r === 3 ? '<u class="hard">Hard</u>' : r === 1 ? '<u>Easy</u>' : '';
+    return `<button class="lv${i === next && open ? ' next' : ''}" data-lv="${i}"${open ? '' : ' data-locked="1"'}><b>${i + 1}</b><span>${L.name}<em>${open ? L.blurb : 'Beat ' + LEVELS[i - 1].name + ' to unlock, or tap to skip ahead'}</em></span><i${open ? '' : ' class="lk"'}>${st ? starTxt(st) + tag : open ? '' : 'Locked'}</i></button>`;
   }).join('') + '</div>';
 }
 function startLevel(i) { if (pendingQuit) { pushRun(pendingQuit); pendingQuit = null; } clearSave(); if (S && S.wave > 0 && !S.over) pushRun(snapshot('quit')); loadLevel(i); newGame(); resize(); $('ov').hidden = true; audioOn(); }
@@ -1837,18 +1859,19 @@ function showOverlay(kind) {
       ${resumeBtn}${levelList()}${runsBtn}<button id="xfer" class="alt">Transfer progress</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'pause') {
     S.paused = true;
-    box.innerHTML = `<h2>Paused</h2><p>${LV.name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
+    box.innerHTML = `<h2>Paused</h2><p>${LV.name} · ${diffOf().name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
       <button id="restart" class="alt">Restart this level</button><button id="menu" class="alt">All levels</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
   } else if (kind === 'lose') {
     pushRun(snapshot('lose')); clearSave();
-    box.innerHTML = `<h2>The colony fell</h2><p>${LV.name}: you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
+    box.innerHTML = `<h2>The colony fell</h2><p>${LV.name} (${diffOf().name}): you held out until wave ${S.wave} of ${WAVES.length} and destroyed ${S.kills} aliens.${S.diff !== 'easy' ? ' Easy mode is on the level list if you want a gentler try.' : ''}</p><button id="ovgo">Try again</button><button id="menu" class="alt">All levels</button>${runsBtn || '<button id="runs" class="alt">Your runs</button>'}`;
   } else if (kind === 'win') {
     pushRun(snapshot('win')); clearSave();
-    const n = starsFor(S.lives, LV.lives); saveStars(LV.id, n);
-    box.innerHTML = `<h2>${LV.name} saved</h2><div class="stars">${starTxt(n)}</div><p>All ${WAVES.length} waves beaten with ${S.lives} of ${LV.lives} lives left.${n < 3 ? ' Keep at least ' + Math.ceil(LV.lives * .9) + ' lives for 3 stars.' : ''}${hasNext ? '' : ' That was the last level. You saved every colony!'}</p>
+    const n = starsFor(S.lives, LV.lives); saveStars(LV.id, n); saveBeat(LV.id, diffOf().rank);
+    box.innerHTML = `<h2>${LV.name} saved</h2><div class="stars">${starTxt(n)}</div><p>All ${WAVES.length} waves beaten on ${diffOf().name} with ${S.lives} of ${LV.lives} lives left.${n < 3 ? ' Keep at least ' + Math.ceil(LV.lives * .9) + ' lives for 3 stars.' : ''}${hasNext ? '' : ' That was the last level. You saved every colony!'}</p>
       ${hasNext ? `<button id="ovgo">Next: ${LEVELS[LEVEL + 1].name}</button><button id="restart" class="alt">Play again</button>` : '<button id="ovgo">Play again</button>'}<button id="menu" class="alt">All levels</button><button id="runs" class="alt">Your runs</button>`;
   }
   $('ov').hidden = false; $('ov').scrollTop = 0; box.scrollTop = 0;
+  for (const b of box.querySelectorAll('[data-diff]')) b.onclick = () => { setDiff(b.dataset.diff); const y = $('ov').scrollTop; showOverlay(kind); $('ov').scrollTop = y; };
   for (const b of box.querySelectorAll('[data-lv]')) b.onclick = () => b.dataset.locked ? askUnlock(+b.dataset.lv, () => showOverlay('start')) : startLevel(+b.dataset.lv);
   if ($('xfer')) $('xfer').onclick = () => showTransfer(() => showOverlay(kind));
   if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'pause' ? 'pause' : 'start'));
@@ -1906,7 +1929,7 @@ window.dustline = {
   saveGame, resumeGame,
   get S() { return S; }, get WAVES() { return WAVES; }, get ROAD() { return ROAD; }, get COLS() { return COLS; }, get ROWS() { return ROWS; },
   get ROUTES() { return ROUTES; }, get SKY() { return SKY; }, get Z() { return Z; }, get LEVEL() { return LEVEL; }, LEVELS, TOWERS, FOES,
-  load(i) { loadLevel(i); newGame(); resize(); }, setZoom, canBuild, step, build, launch, upgrade, sell, newGame
+  load(i) { loadLevel(i); newGame(); resize(); }, setDifficulty(d) { setDiff(d); }, get DIFF() { return DIFF; }, DIFFS, setZoom, canBuild, step, build, launch, upgrade, sell, newGame
 };
 }
 </script>
