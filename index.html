@@ -86,6 +86,9 @@ button:disabled{opacity:.45;cursor:default}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:#120810d9;z-index:5;padding:20px}
 #ov[hidden]{display:none}
 #ov .box{max-width:400px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 60px #000a}
+#ov .box{position:relative}
+#ov #gear{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:44px;margin:0;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--panel2);border-color:var(--line);box-shadow:none;color:var(--cyan)}
+#ov #gear svg{width:22px;height:22px}
 #ov h1{font-size:44px;line-height:1.05;margin:0 0 6px;letter-spacing:.02em;color:var(--acid);text-shadow:0 0 24px #b6ff3b55}
 #ov h2{font-size:30px;line-height:1.05;margin:0 0 8px}
 #ov p{margin:0 0 10px;color:var(--dim)}
@@ -1826,6 +1829,16 @@ function showTransfer(back) {
   $('xload').onclick = () => { const ok = importCode($('xin').value); $('xmsg').textContent = ok ? 'Progress loaded. Your levels and stars are back.' : 'That code did not work. Check that you copied all of it.'; $('xmsg').style.color = ok ? '#3dffb5' : '#ff8a8a'; };
   $('xback').onclick = back;
 }
+// settings: sound, music, tips and progress transfer, behind the gear on the level screen
+function showSettings(back) {
+  const box = $('ovbox');
+  box.innerHTML = `<h2>Settings</h2><button id="snd" class="alt">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt">Music: ${musicOn ? 'on' : 'off'}</button><button id="tipsb" class="alt">Show tips: ${tipsOn ? 'on' : 'off'}</button><button id="xfer" class="alt">Transfer progress</button><button id="xback">Back to levels</button>`;
+  $('snd').onclick = () => { setSfx(muted); $('snd').textContent = 'Sound effects: ' + (muted ? 'off' : 'on'); };
+  $('mus').onclick = () => { setMusic(!musicOn); $('mus').textContent = 'Music: ' + (musicOn ? 'on' : 'off'); };
+  $('tipsb').onclick = () => { setTips(!tipsOn); $('tipsb').textContent = 'Show tips: ' + (tipsOn ? 'on' : 'off'); };
+  $('xfer').onclick = () => showTransfer(() => showSettings(back));
+  $('xback').onclick = back;
+}
 function askUnlock(i, back) {
   const L = LEVELS[i], box = $('ovbox');
   box.innerHTML = `<h2>Skip ahead to ${L.name}?</h2><p>It unlocks once you beat ${LEVELS[i - 1].name}. If you already got this far before (for example on another device), you can open it now. Your stars stay as they are.</p><button id="xun">Unlock ${L.name}</button><button id="xback" class="alt">Back</button>`;
@@ -1856,7 +1869,8 @@ function showOverlay(kind) {
     box.innerHTML = `<h1>Dustline</h1><p>Aliens are marching on the last colonies of this moon. Pick a battlefield and hold the line.</p>
       <canvas id="lineup" width="720" height="200"></canvas>
       <details${fresh ? ' open' : ''}><summary>How to play</summary><ul><li>Pick a defense in the dock, then tap a tile beside the road.</li><li>Each defense has its own range, power and trick.</li><li><b>Tap a built defense to upgrade it</b> up to level 3. Upgrading roughly doubles its power.</li><li>Pinch to zoom, drag to move the map, double-tap empty ground to zoom back out.</li><li>Every alien that reaches the dome costs lives. Keep 90% of your lives for 3 stars.</li></ul></details>
-      ${resumeBtn}${levelList()}${runsBtn}<button id="xfer" class="alt">Transfer progress</button><div class="row" style="margin-top:8px"><button id="snd" class="alt" style="margin:0">Sound effects: ${muted ? 'off' : 'on'}</button><button id="mus" class="alt" style="margin:0">Music: ${musicOn ? 'on' : 'off'}</button></div><button id="tipsb" class="alt" style="margin-top:8px;width:100%">Show tips: ${tipsOn ? 'on' : 'off'}</button>`;
+      ${resumeBtn}${levelList()}${runsBtn}`;
+    box.insertAdjacentHTML('afterbegin', '<button id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>');
   } else if (kind === 'pause') {
     S.paused = true;
     box.innerHTML = `<h2>Paused</h2><p>${LV.name} · ${diffOf().name} · wave ${S.wave} of ${WAVES.length}</p><button id="ovgo">Resume</button>
@@ -1874,6 +1888,7 @@ function showOverlay(kind) {
   for (const b of box.querySelectorAll('[data-diff]')) b.onclick = () => { setDiff(b.dataset.diff); const y = $('ov').scrollTop; showOverlay(kind); $('ov').scrollTop = y; };
   for (const b of box.querySelectorAll('[data-lv]')) b.onclick = () => b.dataset.locked ? askUnlock(+b.dataset.lv, () => showOverlay('start')) : startLevel(+b.dataset.lv);
   if ($('xfer')) $('xfer').onclick = () => showTransfer(() => showOverlay(kind));
+  if ($('gear')) $('gear').onclick = () => showSettings(() => showOverlay(kind));
   if ($('runs')) $('runs').onclick = () => showRuns(() => showOverlay(kind === 'pause' ? 'pause' : 'start'));
   if ($('menu')) $('menu').onclick = () => { if (kind === 'pause' && S.wave > 0) saveCurrent(); showOverlay('start'); };
   if ($('resume')) $('resume').classList.add('res');
