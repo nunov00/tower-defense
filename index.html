@@ -1173,30 +1173,53 @@ function makeTowerArt(type, lv) {
     disc(-8, 0, 11, dark, c, 2);
     orb(g, -8, 0, 6, c, true);
   } else if (type === 'laser') {
-    // A focusing prism feeding a short emitter barrel with a hot lens.
+    // A ruby prism held between two banks of cooling fins.
     const L = 34 + lv * 4;
-    disc(0, 0, 22, metal, c, 2);
-    strip(6, -7, L - 6, 14, ramp(-7, 14, ice, '#5a1020', dark));
-    strip(10, -1.5, L - 12, 3, c);
-    for (let i = 0; i <= lv; i++) strip(14 + i * 6, -7, 2, 14, dark);
-    disc(L, 0, 8, dark, ice, 2);
-    orb(g, L, 0, 4.5, c, true);
-    facet([-17,-18, 13,0, -17,18], ramp(-18, 36, '#ffffff', c, '#5a0a1a'), ice, 1.6);
-    facet([-17,-18, -6,0, -17,18], '#ffffff55');
-    orb(g, -6, 0, 4, '#ffd0d0', false);
-  } else if (type === 'beacon') {
-    // A mast with stacked emitter rings and a lamp on top; it doesn't turn.
-    const top = -38 - lv * 4;
-    for (let i = 0; i < 3; i++) {
-      const y = 14 - i * 12;
-      g.beginPath(); g.ellipse(0, y, 27 - i * 6 + lv * 2, 8 - i * 1.5, 0, 0, Math.PI * 2);
-      finish('#2a144488', dark, 6);
-      finish(null, ramp(y - 8, 16, '#5a2a99', c, '#f4e6ff'), 2.6);
+    disc(-4, 0, 23, metal, c, 2);
+    disc(-4, 0, 19, dark, '#781829', 2);
+    for (const d of [-1, 1]) {
+      g.save(); g.scale(1, d);
+      facet([4,5, L,5, L-5,10, 14,14], metal, c, 1.5);
+      for (let i = 0; i <= lv; i++) {
+        const x = 12 + i * 6;
+        facet([x,6, x+4,6, x+1,16, x-3,17], ramp(6,11, dark,c,ice), dark, 1);
+      }
+      g.restore();
     }
-    strip(-4, top, 8, 52, metal);
-    strip(-1.2, top, 2.4, 50, ice);
-    disc(0, top, 10, shade(g, 0, top, 10, '#ffffff', '#7b3bd6'), ice, 1.5);
-    orb(g, 0, top, 6, c, false);
+    strip(4, -4, L-4, 8, dark);
+    strip(5, -2, L-5, 4, c);
+    strip(6, -1, L-6, 2, ice);
+    facet([-19,-20, 14,0, -19,20], '#840e30', ice, 1.6);
+    facet([-19,-20, 14,0, -7,0], ramp(-20,20,'#ffffff',c));
+    facet([-19,-20, -7,0, -19,20, -24,0], ramp(-20,40,ice,c,'#580725'));
+    facet([-7,0, 14,0, -19,20], ramp(0,20,c,'#420622'));
+    facet([-19,-20, -7,0, -19,20, -11,0], ice);
+    orb(g, -7, 0, 4, c, true);
+    disc(L, 0, 9, dark, c, 2);
+    disc(L, 0, 6, '#ae1033', ice, 1.2);
+    orb(g, L, 0, 3.6, c, true);
+  } else if (type === 'beacon') {
+    // Draw the far halves first so the mast passes through each halo.
+    const top = -38 - lv * 4, count = 3 + lv;
+    for (const front of [false, true]) {
+      if (front) {
+        facet([-14,18, -4,top, 4,top, 14,18], metal, c, 1.5);
+        facet([-9,18, 0,top, 0,18], '#7247ac');
+        strip(-1.5, top, 3, 56, ice);
+      }
+      for (let i = 0; i < count; i++) {
+        const f = i / (count - 1), y = 14 - (30 + lv * 4) * f;
+        const rx = 27 + lv * 2 - f * 15, ry = 8 - f * 4;
+        g.beginPath();
+        g.ellipse(0, y, rx, ry, 0, 0, Math.PI, !front);
+        finish(null, dark, 6);
+        finish(null, front ? ramp(y, ry, c, '#ffffff') : '#8650d1', front ? 3 : 2);
+        if (front) for (const d of [-1, 1]) disc(d * rx, y, 2, ice);
+      }
+    }
+    facet([-11,top, 0,top-11, 11,top, 0,top+14], '#57208e', ice, 1.6);
+    facet([-11,top, 0,top-11, 0,top+14], c);
+    orb(g, 0, top, 4, c, true);
   }
   return { plate, head: g.canvas };
 }
@@ -1315,16 +1338,21 @@ function paintAlien(g, type, phase) {
     return;
   }
   if (type === 'shade') {
-    // A hooded blade gliding low, two thin cloak tails behind it.
-    for (const d of [-1,1]) {
-      const y = d*22, end = y*1.4 + Math.sin(phase+d)*16;
-      cut(mid+'aa', [30,y-16, -60,y-6, -140,end, -50,y+14, 24,y+16]);
-      cut(light+'cc', [0,y-8, -64,y, -118,end, -56,y+6]);
+    // Two independently curling streamers, with the lower edge drawn as a blade.
+    for (const d of [-1, 1]) {
+      const y = d * 20, tip = y * 2 + Math.sin(phase + d) * 16;
+      cut(low, [10,y-25, -72,y-9, -142,tip, -67,y+14, 10,y+28], mid, 3);
+      cut(c, [-25,y-8, -73,y-5, -142,tip, -71,y+6]);
     }
-    shell(20,-10, [-80,10, -30,-58, 50,-70, 118,-6, 60,40, -20,44]);
-    cut(ink, [12,-38, 92,-22, 104,-2, 56,26, 22,4]);
-    visor(62,-8,60,'#d6fff6');
-    cut(light, [-30,-58, 50,-70, 40,-58, -20,-48]);
+    shell(8,-28, [-84,14, -26,-58, 47,-74, 114,-8, 61,36, -22,46]);
+    cut(ink, [-6,-23, 46,-49, 104,-8, 54,23, 18,12]);
+    cut(light, [-84,14, -26,-58, 47,-74, -12,-38]);
+    cut(mid, [-84,14, -12,-38, 8,-4, -28,29]);
+    cut(c, [-15,-38, 47,-74, 114,-8, 46,-48]);
+    visor(54,-12,65,'#adfff8');
+    cut(low, [-72,13, -9,21, 48,27, 125,-7, 59,47, -18,54], ink, 4);
+    cut(c, [-72,13, -12,38, 53,36, 125,-7, 59,47, -18,54]);
+    cut(light, [-18,54, 53,38, 125,-7, 59,47]);
     return;
   }
   if (type === 'skitter') {
@@ -1367,30 +1395,51 @@ function paintAlien(g, type, phase) {
     visor(68,2,62,'#ffed62');
   } else if (type === 'mender') {
     legs(3,92);
-    // A round brood-nurse with a glowing cross-shaped gland and two feeler lamps.
-    shell(-14,-28,[-104,-4, -78,-70, -14,-92, 52,-62, 56,18, -40,40]);
-    g.save(); g.translate(-22,-30);
-    cut(ink,[-12,-40, 12,-40, 12,-12, 40,-12, 40,12, 12,12, 12,40, -12,40, -12,12, -40,12, -40,-12, -12,-12], ink, 6);
-    core(0,0,14+beat*3,'#ff8fd0');
-    cut('#ffe8f6',[-6,-30, 6,-30, 6,-6, 30,-6, 30,6, 6,6, 6,30, -6,30, -6,6, -30,6, -30,-6, -6,-6]);
-    g.restore();
-    shell(62,-14,[24,-36, 70,-48, 104,0, 80,38, 30,26]);
-    for (const d of [-1,1]) {
-      const tx = 96 + d*14, ty = -96 + beat*6*d;
-      g.beginPath(); g.moveTo(66,-40); g.quadraticCurveTo(84,-80, tx, ty); g.lineWidth = 6; g.strokeStyle = ink; g.stroke(); g.lineWidth = 3; g.strokeStyle = c; g.stroke();
-      core(tx,ty,7,'#ffd0ee');
+    // Petal plates around a recessed, pulsing gland.
+    shell(-22,-30, [-106,-4, -79,-69, -16,-95, 47,-65, 56,16, -42,42]);
+    for (const d of [-1, 1]) {
+      g.save(); g.translate(-24,-29); g.scale(d,1);
+      cut(mid, [0,-62, 49,-40, 62,6, 37,-19], ink, 3);
+      cut(light, [0,-62, 49,-40, 37,-33]);
+      cut(low, [0,65, 54,39, 62,7, 31,25], ink, 3);
+      cut(c, [0,65, 31,25, 22,48]);
+      g.restore();
     }
-    visor(72,0,58,'#7dffb0');
+    g.save(); g.translate(-24,-29);
+    blob(g,0,0,43,43,ink,c,4);
+    core(0,0,21 + beat*3,c);
+    cut('#fff2fb', [-9,-34, 9,-34, 9,-9, 34,-9, 34,9, 9,9, 9,34, -9,34, -9,9, -34,9, -34,-9, -9,-9]);
+    g.restore();
+    for (const d of [-1, 1]) {
+      const x = 86 + d*22, y = -88 + d*(8 + beat*6);
+      g.beginPath(); g.moveTo(58,-29); g.quadraticCurveTo(x-25,-79,x,y);
+      g.lineWidth = 10; g.strokeStyle = ink; g.stroke();
+      g.lineWidth = 5; g.strokeStyle = c; g.stroke();
+      blob(g,x,y,11,11,low,light,3);
+      core(x,y,9,c);
+    }
+    shell(62,-14,[24,-36, 70,-48, 104,0, 80,38, 30,26]);
+    cut(light,[24,-36, 70,-48, 99,-9, 62,-30]);
+    visor(68,-2,62,'#7dffb0');
   } else if (type === 'aegis') {
     legs(4,96);
-    // A squat walker carrying a shield emitter ring on its back.
     shell(-20,-22,[-112,-6, -84,-74, -20,-96, 46,-70, 58,16, -50,44]);
-    g.beginPath(); g.ellipse(-30,-52,44,18,-.2,0,Math.PI*2); g.lineWidth = 10; g.strokeStyle = ink; g.stroke(); g.lineWidth = 5; g.strokeStyle = light; g.stroke();
-    core(-30,-70,12+beat*2,'#9fe0ff');
-    for (const x of [-80,-44,-8]) cut(c,[x,-8, x+18,-14, x+22,10, x+4,16]);
+    // Overlapping shield scales beneath a tilted annular projector.
+    for (const x of [-98,-60,-22]) {
+      shell(x+22,4,[x,-15, x+30,-23, x+43,16, x+21,35, x+7,23]);
+      cut(light,[x,-15, x+30,-23, x+29,-14, x+6,-6]);
+    }
+    g.save(); g.translate(-31,-58); g.rotate(-.18);
+    blob(g,0,6,53,27,low,ink,8);
+    blob(g,0,0,52,26,ink,c,7);
+    blob(g,0,0,44,19,low,light,4);
+    core(0,-3,15 + beat*3,c);
+    for (const d of [-1,1]) cut(light,[d*26,0, d*44,-7, d*52,0, d*44,7]);
+    g.restore();
     shell(66,-16,[26,-42, 76,-56, 112,-4, 90,38, 34,34]);
     visor(74,-6,64,'#9fe0ff');
-    cut(light,[34,30, 90,16, 122,-30, 110,26, 58,50]);
+    cut(mid,[34,30, 90,16, 122,-30, 110,26, 58,50],ink,4);
+    cut(light,[34,30, 90,16, 122,-30, 99,23, 58,38]);
   } else if (type === 'queen') {
     legs(4,110);
     shell(-53,-21,[-127,-39, -87,-82, -18,-62, 27,7, -48,55, -106,25]);
